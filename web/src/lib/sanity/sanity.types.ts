@@ -22,6 +22,15 @@ export type SanityImageAssetReference = {
   [internalGroqTypeReferenceTo]?: 'sanity.imageAsset'
 }
 
+export type BookCoverImage = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "bookCover.image.media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  alt?: string
+  _type: 'image'
+}
+
 export type PageSection = {
   _type: 'pageSection'
   heading?: LocaleString
@@ -34,6 +43,13 @@ export type PageSection = {
     crop?: SanityImageCrop
     alt?: string
     _type: 'photo'
+    _key: string
+  }>
+  bookCovers?: Array<{
+    href: string
+    title?: LocaleString
+    image: BookCoverImage
+    _type: 'bookCover'
     _key: string
   }>
   photoLayout?: 'collage' | 'whole'
@@ -576,6 +592,7 @@ export type Geopoint = {
 
 export type AllSanitySchemaTypes =
   | SanityImageAssetReference
+  | BookCoverImage
   | PageSection
   | SocialLink
   | EventSession
@@ -1179,7 +1196,7 @@ export type VENERABLES_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: PAGE_QUERY
-// Query: *[_type == "page" && slug.current == $slug][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  intro,  body[]{ _key, heading, content, images, background, photoLayout, accordion },  seo}
+// Query: *[_type == "page" && slug.current == $slug][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  intro,  body[]{ _key, heading, content, images, background, photoLayout, accordion, bookCovers[]{ href, title, image } },  seo}
 export type PAGE_QUERY_RESULT = {
   _id: string
   _updatedAt: string
@@ -1202,6 +1219,11 @@ export type PAGE_QUERY_RESULT = {
     background: 'light' | 'warm' | null
     photoLayout: 'collage' | 'whole' | null
     accordion: boolean | null
+    bookCovers: Array<{
+      href: string
+      title: LocaleString | null
+      image: BookCoverImage
+    }> | null
   }> | null
   seo: Seo | null
 } | null
@@ -1353,7 +1375,7 @@ declare global {
     '{\n  "programs": *[_type == "program"] | order(order asc, name.en asc){\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, images, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  },\n  "page": *[_type == "page" && slug.current == "programs"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': PROGRAMS_QUERY_RESULT
     '{\n  "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio\n  },\n  "page": *[_type == "page" && slug.current == "teachers"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': TEACHERS_QUERY_RESULT
     '{\n  "venerables": *[_type == "teacher" && role == "resident"] | order(residencyStart desc, order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio, residencyStart, residencyEnd\n  },\n  "page": *[_type == "page" && slug.current == "residing-venerables"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': VENERABLES_QUERY_RESULT
-    '*[_type == "page" && slug.current == $slug][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  intro,\n  body[]{ _key, heading, content, images, background, photoLayout, accordion },\n  seo\n}': PAGE_QUERY_RESULT
+    '*[_type == "page" && slug.current == $slug][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  intro,\n  body[]{ _key, heading, content, images, background, photoLayout, accordion, bookCovers[]{ href, title, image } },\n  seo\n}': PAGE_QUERY_RESULT
     '*[_type == "page" && slug.current == $slug && string::startsWith(slug.current, $prefix)][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  intro,\n  body[]{ _key, heading, content },\n  seo,\n  "related": *[_type == "page" && string::startsWith(slug.current, $prefix) && _id != ^._id] | order(title.en asc)[0...3]{\n    _id, title, "slug": slug.current, intro\n  }\n}': CHANTING_PAGE_QUERY_RESULT
     '{\n  "videos": *[_type == "video" && defined(driveUrl)] | order(order asc, title.en asc){\n    _id, title, driveUrl,\n    "article": article->{ "slug": slug.current, "category": category->slug.current }\n  },\n  "page": *[_type == "page" && slug.current == "videos"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': VIDEOS_QUERY_RESULT
     '{\n  "page": *[_type == "page" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo\n  },\n  "program": *[_type == "program" && (slug.current match "niba*" || name.en match "NIBA")] | order(order asc)[0]{\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, button{ label, href }, registrationForm{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  }\n}': NIBA_QUERY_RESULT

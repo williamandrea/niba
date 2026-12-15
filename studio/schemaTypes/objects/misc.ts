@@ -136,6 +136,34 @@ export const pageSection = defineType({
       validation: (rule) => rule.max(5),
     }),
     defineField({
+      name: 'bookCovers',
+      title: 'Book covers',
+      type: 'array',
+      description: 'Add a cover for each PDF. Use the link from this section’s text or give the PDF its own title.',
+      hidden: ({ document }) => (document?.slug as { current?: string } | undefined)?.current !== 'books',
+      of: [
+        defineArrayMember({
+          name: 'bookCover',
+          type: 'object',
+          fields: [
+            defineField({
+              name: 'href',
+              title: 'PDF link',
+              type: 'url',
+              validation: (rule) => rule.required().uri({ scheme: ['https', 'http'], allowRelative: true }),
+            }),
+            localeField({
+              name: 'title',
+              title: 'Book title',
+              description: 'Use this for individual volumes or other PDFs without their own link in the section text.',
+            }),
+            imageField({ name: 'image', title: 'Cover image', required: true }),
+          ],
+          preview: { select: { title: 'title.en', subtitle: 'href', media: 'image' } },
+        }),
+      ],
+    }),
+    defineField({
       name: 'photoLayout',
       title: 'Photo style',
       type: 'string',

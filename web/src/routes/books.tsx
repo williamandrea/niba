@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { buildHead, breadcrumbs, headContext } from '~/lib/seo'
 import { getPage } from '~/lib/sanity/api'
-import { langDeps, useT } from '~/lib/i18n'
-import { PageView } from '~/components/page/PageView'
+import { langDeps } from '~/lib/i18n'
+import { BooksPage } from '~/components/page/BooksPage'
 
 export const Route = createFileRoute('/books')({
   loaderDeps: langDeps,
@@ -20,7 +20,6 @@ export const Route = createFileRoute('/books')({
     })
   },
   component: function Page() {
-    const t = useT()
-    return <PageView page={Route.useLoaderData()} fallbackTitle={t.books} />
+    return <BooksPage page={Route.useLoaderData()} />
   },
 })

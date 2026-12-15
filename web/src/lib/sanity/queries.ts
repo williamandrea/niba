@@ -158,7 +158,7 @@ export const PAGE_QUERY = defineQuery(`*[_type == "page" && slug.current == $slu
   title,
   "slug": slug.current,
   intro,
-  body[]{ _key, heading, content, images, background, photoLayout, accordion },
+  body[]{ _key, heading, content, images, background, photoLayout, accordion, bookCovers[]{ href, title, image } },
   seo
 }`)
 

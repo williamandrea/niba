@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { hasImage, type SanityImageSource } from '~/lib/sanity/image'
 import type { BlockContent } from '~/lib/sanity/sanity.types'
 import { clean } from '~/lib/text'
@@ -17,14 +18,26 @@ export type PageSectionData = {
 }
 
 /** Sanity page sections: text with an optional photo collage, alternating sides. */
-export function PageSections({ sections }: { sections: PageSectionData[] | null | undefined }) {
-  const visible = (sections ?? []).filter(
-    (s) => clean(s.heading) || cleanBlocks(s.content).length || s.images?.some((i) => i?.asset),
-  )
+export function PageSections({
+  sections,
+  renderGallery,
+}: {
+  sections: PageSectionData[] | null | undefined
+  renderGallery?: (sectionKey: string) => ReactNode
+}) {
+  const visible = (sections ?? [])
+    .map((section) => ({ section, gallery: renderGallery?.(section._key) }))
+    .filter(
+      ({ section, gallery }) =>
+        gallery ||
+        clean(section.heading) ||
+        cleanBlocks(section.content).length ||
+        section.images?.some((i) => i?.asset),
+    )
   if (!visible.length) return null
   return (
     <>
-      {visible.map((section, index) => {
+      {visible.map(({ section, gallery }, index) => {
         const hasPhotos = section.images?.some((i) => i?.asset)
         const warm = section.background === 'warm'
         const id = `section-${section._key}`
@@ -48,12 +61,17 @@ export function PageSections({ sections }: { sections: PageSectionData[] | null 
               )}
               <div>
                 {clean(section.heading) && (
-                  <h2 id={id} className="mb-5">
+                  <h2 id={id} className={renderGallery ? 'mb-5 scroll-mt-24' : 'mb-5'}>
                     {clean(section.heading)}
                   </h2>
                 )}
                 {section.accordion ? <FaqAccordion value={section.content} /> : <RichText value={section.content} />}
               </div>
+              {gallery && (
+                <div className={hasPhotos ? 'lg:col-span-2' : section.content?.length ? 'mt-8' : undefined}>
+                  {gallery}
+                </div>
+              )}
             </div>
           </section>
         )

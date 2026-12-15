@@ -1,5 +1,8 @@
 import { useRouterState } from '@tanstack/react-router'
+import { useSyncExternalStore } from 'react'
 import { LANGS, LANG_NAMES, LANG_TAGS, localizePath, useLang, useT, type Lang } from '~/lib/i18n'
+
+const noExternalUpdates = () => () => {}
 
 /**
  * EN | ID toggle. Each link opens the same page in the other language with a
@@ -10,12 +13,18 @@ export function LanguageSwitcher() {
   const t = useT()
   // The router's location is the internal one: /about/ with ?lang=id for /id/about/.
   const { pathname, searchStr, hash } = useRouterState({ select: (s) => s.location })
+  // Fragments are only visible in the browser. The router supplies later hash updates.
+  const clientHash = useSyncExternalStore(
+    noExternalUpdates,
+    () => hash,
+    () => '',
+  )
 
   const hrefFor = (lang: Lang) => {
     const search = new URLSearchParams(searchStr)
     search.delete('lang')
     const query = search.toString()
-    return `${localizePath(pathname, lang)}${query ? `?${query}` : ''}${hash ? `#${hash}` : ''}`
+    return `${localizePath(pathname, lang)}${query ? `?${query}` : ''}${clientHash ? `#${clientHash}` : ''}`
   }
 
   return (

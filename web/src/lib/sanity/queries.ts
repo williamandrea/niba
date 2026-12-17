@@ -56,7 +56,8 @@ export const HOME_QUERY = defineQuery(`{
     "guide": coalesce(guidedBy->fullName, guidedByText)
   },
   "hasPastEvents": count(*[_type == "event" && coalesce(endDate, startDate) < $today]) > 0,
-  "venerables": *[_type == "teacher" && role == "resident" && residencyStart <= $today
+  "venerables": *[_type == "teacher" && role == "resident"
+      && (residencyStart <= $today || (!defined(residencyStart) && !defined(residencyEnd)))
       && (!defined(residencyEnd) || residencyEnd >= $today)] | order(order asc, fullName asc){
     _id, fullName, shortName, "slug": slug.current, photo, residencyStart, residencyEnd
   },

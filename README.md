@@ -181,7 +181,8 @@ in there, add it the same way with `--credentials`.
 Tips for admins:
 
 - **Events** move to "Past events" by themselves after their last day.
-- **Residing venerables** appear on the homepage only between their residency start and end dates.
+- **Residing venerables** with both dates blank appear as current residents. When dates are set,
+  the site uses them to determine when each residency is current.
 - **WhatsApp numbers** start with `+` and the country code, with no spaces: `+6281378880880`.
 - **Pali verses** in articles: use the "Pali verse" block from the **+** menu. The newest
   Dhammapada article's first verse is shown on the homepage.
@@ -295,7 +296,8 @@ Choices made where the brief was open, or where the current docs required a chan
     for decoration.
 13. **Teacher cards on phones** show a small photo beside the name, so tall photos don't stack.
 14. **Residing venerables page** shows current, upcoming, and previous residencies. The homepage
-    shows only those residing today (Medan time).
+    shows current residents based on the date in Medan. Published residents with both dates blank
+    appear as current residents without a date label.
 15. **"Preview on site" opens the published page.** There is no draft preview (it would need a
     token and a server), so the button is off until a document is published.
 16. **Search** uses GROQ `match` with word prefixes ("medit" finds "meditation"). 9 articles per page.

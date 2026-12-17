@@ -319,7 +319,9 @@ export function VenerablesSection({
   const lang = useLang()
   if (!venerables.length) return null
   const first = venerables[0]
-  const period = first?.residencyStart ? formatDateRange(first.residencyStart, first.residencyEnd, lang) : ''
+  const period = venerables.every((v) => v.residencyStart)
+    ? formatDateRange(first?.residencyStart, first?.residencyEnd, lang)
+    : ''
   return (
     <Section labelledBy="venerables-title">
       <SectionHeading

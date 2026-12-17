@@ -29,7 +29,7 @@ type Venerable = ReturnType<typeof Route.useLoaderData>['venerables'][number]
 function VenerablesPage() {
   const { venerables, page, today } = Route.useLoaderData()
   const isCurrent = (v: Venerable) =>
-    Boolean(v.residencyStart && v.residencyStart <= today && (!v.residencyEnd || v.residencyEnd >= today))
+    v.residencyStart ? v.residencyStart <= today && (!v.residencyEnd || v.residencyEnd >= today) : !v.residencyEnd
   const current = venerables.filter(isCurrent)
   const upcoming = venerables.filter((v) => v.residencyStart && v.residencyStart > today)
   const past = venerables.filter((v) => v.residencyEnd && v.residencyEnd < today)
@@ -65,7 +65,10 @@ function Group({
 }) {
   const lang = useLang()
   const t = useT()
-  const period = items[0]?.residencyStart ? formatDateRange(items[0].residencyStart, items[0].residencyEnd, lang) : ''
+  const first = items[0]
+  const period = items.every((v) => v.residencyStart)
+    ? formatDateRange(first?.residencyStart, first?.residencyEnd, lang)
+    : ''
   return (
     <section aria-labelledby={`${id}-title`} className={`py-section ${warm ? 'bg-cream-100' : ''}`}>
       <div className="mx-auto max-w-site px-4 sm:px-6">

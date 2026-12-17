@@ -3,8 +3,7 @@ import { legacyRedirect } from './lib/legacy-redirects'
 import { env } from './env'
 
 /** The live site's host. Other hosts (workers.dev, PR previews) stay out of search engines. */
-const SITE_ORIGIN = new URL(env.SITE_URL)
-const WWW_HOST = `www.${SITE_ORIGIN.host}`
+const SITE_HOST = new URL(env.SITE_URL).host
 
 /**
  * Pages are cached at Cloudflare's edge (Workers Caching, see wrangler.jsonc):
@@ -46,12 +45,6 @@ export default createServerEntry({
     const isRead = request.method === 'GET' || request.method === 'HEAD'
 
     if (isRead) {
-      if (url.host === WWW_HOST) {
-        url.protocol = SITE_ORIGIN.protocol
-        url.host = SITE_ORIGIN.host
-        return redirect(url.toString())
-      }
-
       // Old WordPress addresses (?p=85, /feed/, /category/…).
       const legacy = legacyRedirect(url)
       if (legacy) return redirect(new URL(legacy, url.origin).toString())
@@ -68,7 +61,7 @@ export default createServerEntry({
 
     const response = await handler.fetch(request)
     const res = isRead ? withCaching(response) : response
-    if (url.host === SITE_ORIGIN.host) return res
+    if (url.host === SITE_HOST) return res
     const hidden = new Response(res.body, res)
     hidden.headers.set('X-Robots-Tag', 'noindex')
     return hidden

@@ -10,13 +10,23 @@ type Props = {
   /** Width / height. When set, the image is cropped to this shape around the hotspot. */
   aspect?: number
   widths?: number[]
+  imageUrl?: (sanityUrl: string) => string
   /** For the one image at the top of the page (hero). */
   priority?: boolean
   alt?: string
   className?: string
 }
 
-export function SanityImage({ image, sizes, aspect, widths = DEFAULT_WIDTHS, priority, alt, className }: Props) {
+export function SanityImage({
+  image,
+  sizes,
+  aspect,
+  widths = DEFAULT_WIDTHS,
+  imageUrl,
+  priority,
+  alt,
+  className,
+}: Props) {
   if (!hasImage(image)) return null
   const dims = imageDimensions(image)
   const maxWidth = Math.min(widths[widths.length - 1] ?? 2000, dims?.width ?? Infinity)
@@ -30,7 +40,8 @@ export function SanityImage({ image, sizes, aspect, widths = DEFAULT_WIDTHS, pri
       // Keep the top of the image unless an editor picked a focus point in the Studio.
       if (!image.hotspot) b = b.crop('top')
     }
-    return b.url()
+    const url = b.url()
+    return imageUrl ? imageUrl(url) : url
   }
 
   const largest = usable[usable.length - 1] ?? 800

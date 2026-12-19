@@ -18,7 +18,7 @@ export const Route = createRootRoute({
   loader: async ({ deps: { lang } }) => resolveSettings(await getSettings({ data: { lang } }), lang),
   // Settings change rarely; don't refetch them on every page change.
   staleTime: 5 * 60_000,
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, matches }) => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
@@ -34,14 +34,19 @@ export const Route = createRootRoute({
         type: 'font/woff2',
         crossOrigin: 'anonymous',
       },
-      {
-        rel: 'preload',
-        href: '/fonts/libre-baskerville-var.woff2',
-        as: 'font',
-        type: 'font/woff2',
-        crossOrigin: 'anonymous',
-      },
+      ...(matches.some(({ routeId }: { routeId: string }) => routeId === '/')
+        ? []
+        : [
+            {
+              rel: 'preload',
+              href: '/fonts/libre-baskerville-var.woff2',
+              as: 'font',
+              type: 'font/woff2',
+              crossOrigin: 'anonymous' as const,
+            },
+          ]),
       { rel: 'stylesheet', href: appCss },
+      { rel: 'ard', href: '/ard.json', type: 'application/json' },
       { rel: 'icon', href: '/favicon.png', type: 'image/png', sizes: '32x32' },
       { rel: 'icon', href: '/icon-512.png', type: 'image/png', sizes: '512x512' },
       { rel: 'icon', href: '/favicon.ico', sizes: 'any' },

@@ -1,5 +1,6 @@
 import handler, { createServerEntry } from '@tanstack/react-start/server-entry'
 import { legacyRedirect } from './lib/legacy-redirects'
+import { HERO_IMAGE_PATH, serveHeroImage } from './lib/sanity/hero-image'
 import { env } from './env'
 
 /** The live site's host. Other hosts (workers.dev, PR previews) stay out of search engines. */
@@ -45,6 +46,9 @@ export default createServerEntry({
     const isRead = request.method === 'GET' || request.method === 'HEAD'
 
     if (isRead) {
+      if (url.pathname.startsWith(HERO_IMAGE_PATH))
+        return serveHeroImage(url, request.method === 'HEAD' ? 'HEAD' : 'GET')
+
       // Old WordPress addresses (?p=85, /feed/, /category/…).
       const legacy = legacyRedirect(url)
       if (legacy) return redirect(new URL(legacy, url.origin).toString())

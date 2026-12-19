@@ -35,7 +35,15 @@ export function SiteHeader({ siteName, menu }: Props) {
         <div className="mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-4 sm:px-6 lg:h-20">
           <Link to="/" className="flex min-h-11 min-w-0 items-center" aria-label={t.homeLink(siteName)}>
             {/* The logo image already shows the name and tagline. */}
-            <img src="/logo.webp" width={747} height={222} alt="" className="h-11 w-auto lg:h-14" />
+            <img
+              src="/logo-384.webp"
+              srcSet="/logo-192.webp 192w, /logo-288.webp 288w, /logo-384.webp 384w, /logo.webp 747w"
+              sizes="(min-width: 1024px) 188px, 148px"
+              width={747}
+              height={222}
+              alt=""
+              className="h-11 w-auto lg:h-14"
+            />
           </Link>
 
           <div className="flex items-center gap-2 lg:gap-4">

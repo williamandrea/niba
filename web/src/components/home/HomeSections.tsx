@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { SanityImageSource } from '~/lib/sanity/image'
+import { HERO_IMAGE_WIDTHS, heroImagePath } from '~/lib/sanity/hero-image'
 import { clean } from '~/lib/text'
 import { formatDateRange } from '~/lib/dates'
 import { useLang, useT } from '~/lib/i18n'
@@ -47,6 +48,8 @@ export function Hero({
           <SanityImage
             image={image}
             sizes="(min-width: 1024px) 50vw, 100vw"
+            widths={HERO_IMAGE_WIDTHS}
+            imageUrl={heroImagePath}
             priority
             className="aspect-[4/3] h-full w-full object-cover object-top lg:absolute lg:inset-0 lg:aspect-auto"
           />

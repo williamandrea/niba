@@ -57,7 +57,7 @@ export const siteSettings = defineType({
           name: 'whatsapp',
           title: 'Main WhatsApp number',
           type: 'string',
-          description: 'Start with + and the country code, no spaces. Example: +6281215004788',
+          description: 'Start with + and the country code, no spaces. Example: +6281378880880',
           validation: (rule) => rule.regex(E164, { name: 'phone' }).error(E164_MESSAGE),
         }),
         defineField({

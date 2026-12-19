@@ -336,5 +336,4 @@ Content to check in the Studio:
   The new About page has original placeholder text marked TODO.
 - Links to nalarnurani.org were ignored.
 - NIBA class time (09.30–11.30 or 14.00–17.00) and the Tuesday meditation session need confirming.
-- WhatsApp numbers for Mr. Arman and Mrs. Fenny are missing; their buttons stay hidden until added.
 - Teacher bios and photos (except Pa-Auk Sayadaw) are missing; a lotus placeholder is shown.

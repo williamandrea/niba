@@ -178,7 +178,7 @@ export const CHANTING_PAGE_QUERY =
 }`)
 
 export const VIDEOS_QUERY = defineQuery(`{
-  "videos": *[_type == "video" && defined(driveUrl)] | order(order asc, title.en asc){
+  "videos": *[_type == "video" && defined(driveUrl)] | order(_createdAt desc, order desc, title.en asc){
     _id, title, driveUrl,
     "article": article->{ "slug": slug.current, "category": category->slug.current }
   },

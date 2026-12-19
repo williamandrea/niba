@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import type { NavLink } from '~/lib/site'
 import { clean, formatPhone, whatsappUrl } from '~/lib/text'
 import { SmartLink } from '~/components/ui/SmartLink'
@@ -24,6 +24,7 @@ export function SiteFooter({ data }: { data: FooterData }) {
   const t = useT()
   const year = new Date().getFullYear()
   const quote = clean(data.quote)
+  const address = clean(data.address)
   const contacts = data.contacts
     .map((c) => ({ name: clean(c.name), href: whatsappUrl(c.whatsapp) }))
     .filter((c): c is { name: string; href: string } => Boolean(c.name && c.href))
@@ -48,11 +49,11 @@ export function SiteFooter({ data }: { data: FooterData }) {
 
       <div className="mx-auto grid max-w-site gap-x-10 gap-y-2 px-4 py-12 sm:px-6 md:grid-cols-2 md:gap-y-10 lg:grid-cols-4">
         <FooterGroup id="address" title={t.address}>
-          {data.address && <p className="whitespace-pre-line">{clean(data.address)}</p>}
+          {address && <FooterAddress address={address} />}
           <ul className="mt-3 space-y-1">
             {data.mapsUrl && (
               <li>
-                <FooterLink href={data.mapsUrl}>{t.openMaps}</FooterLink>
+                <FooterLink href={data.mapsUrl}>{t.googleMaps}</FooterLink>
               </li>
             )}
             {data.email && (
@@ -157,6 +158,32 @@ function FooterGroup({ id: name, title, children }: { id: string; title: string;
         {children}
       </div>
     </section>
+  )
+}
+
+/** Keeps the first line break; on desktop, later lines wrap inline so short tails share a row with the postal code. */
+function FooterAddress({ address }: { address: string }) {
+  const lines = address
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (lines.length === 0) return null
+
+  return (
+    <p>
+      {lines.map((line, i) => (
+        <Fragment key={`${i}-${line}`}>
+          {i === 1 && <br />}
+          {i > 1 && (
+            <>
+              {' '}
+              <br className="lg:hidden" />
+            </>
+          )}
+          {line}
+        </Fragment>
+      ))}
+    </p>
   )
 }
 

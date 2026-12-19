@@ -22,7 +22,7 @@ export function whatsappUrl(number: string | null | undefined, message?: string)
   return `https://wa.me/${digits}${text}`
 }
 
-/** "+6281215004788" -> "+62 812-1500-4788" for display. */
+/** "+6281378880880" -> "+62 813-7888-0880" for display. */
 export function formatPhone(number: string) {
   const digits = number.replace(/[^\d]/g, '')
   if (digits.startsWith('62')) {

@@ -25,7 +25,7 @@ export const link = defineType({
       title: 'Goes to',
       type: 'string',
       description:
-        'A page on this site, like /programs/ (start with "/"), or a full link like https://wa.me/6281215004788. Site pages open in the visitor\'s language by themselves.',
+        'A page on this site, like /programs/ (start with "/"), or a full link like https://wa.me/6281378880880. Site pages open in the visitor\'s language by themselves.',
       validation: (rule) => rule.required().custom(validHref),
     }),
   ],

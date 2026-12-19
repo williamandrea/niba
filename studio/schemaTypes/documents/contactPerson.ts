@@ -14,7 +14,7 @@ export const contactPerson = defineType({
       name: 'name',
       title: 'Name',
       type: 'string',
-      description: 'As shown on the site, e.g. "Mr. Russel".',
+      description: 'As shown on the site, e.g. "Russel".',
       validation: (rule) => rule.required(),
     }),
     defineField({

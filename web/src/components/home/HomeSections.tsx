@@ -111,7 +111,7 @@ export function Intro({
   if (!heading && !text) return null
   const [main, ...others] = buttons ?? []
   return (
-    <Section labelledBy="intro-title">
+    <Section tone="warm" labelledBy="intro-title">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div className="fade-in">
           <PhotoCollage images={images ?? []} />

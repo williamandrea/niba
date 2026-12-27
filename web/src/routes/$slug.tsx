@@ -1,7 +1,8 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
-import { buildHead, breadcrumbs, headContext } from '~/lib/seo'
+import { MeditationGuide, guideMeta } from './-MeditationGuide'
+import { absoluteUrl, buildHead, breadcrumbs, headContext } from '~/lib/seo'
 import { getPage } from '~/lib/sanity/api'
-import { langDeps } from '~/lib/i18n'
+import { langDeps, useLang } from '~/lib/i18n'
 import { pagePath } from '~/lib/paths'
 import { PageView } from '~/components/page/PageView'
 
@@ -20,6 +21,29 @@ export const Route = createFileRoute('/$slug')({
   head: ({ matches, loaderData: page }) => {
     if (!page) return {}
     const { settings, lang } = headContext(matches)
+    if (page.slug === 'meditation') {
+      const path = '/meditation/'
+      const { title, description } = guideMeta[lang]
+      return buildHead({
+        title,
+        description,
+        path,
+        settings,
+        image: page.seo?.ogImage ?? page.body?.[0]?.images?.[0],
+        jsonLd: [
+          breadcrumbs([[title, path]], lang),
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: title,
+            description,
+            url: absoluteUrl(path, lang),
+            inLanguage: lang,
+            publisher: { '@id': absoluteUrl('/') + '#organization' },
+          },
+        ],
+      })
+    }
     return buildHead({
       title: page.title,
       description: page.intro,
@@ -31,6 +55,9 @@ export const Route = createFileRoute('/$slug')({
     })
   },
   component: function GenericPage() {
-    return <PageView page={Route.useLoaderData()} fallbackTitle="" />
+    const page = Route.useLoaderData()
+    const lang = useLang()
+    if (page.slug === 'meditation') return <MeditationGuide lang={lang} />
+    return <PageView page={page} fallbackTitle="" />
   },
 })

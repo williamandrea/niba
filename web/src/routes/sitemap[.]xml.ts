@@ -40,6 +40,10 @@ export const Route = createFileRoute('/sitemap.xml')({
         for (const event of data.events) entries.set(`/events/${event.slug}/`, event._updatedAt)
         for (const page of data.pages) entries.set(pagePath(page.slug), page._updatedAt)
 
+        // The bilingual guide also has editorial content outside Sanity.
+        const guide = '/meditation/'
+        if (entries.has(guide) && (entries.get(guide) ?? '') < '2026-12-27') entries.set(guide, '2026-12-27')
+
         // Every page in both languages, each listing its translations.
         const urls = [...entries]
           .flatMap(([path, updated]) => {

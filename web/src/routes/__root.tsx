@@ -71,12 +71,28 @@ function RootLayout() {
   )
 }
 
+// GA4 enhanced measurement handles history changes. Exclude previews and local development.
+const analytics = `if (location.hostname === 'nauyana.id' && !window.gtag) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', 'G-RCFYE737BV', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+  var tag = document.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-RCFYE737BV';
+  document.head.appendChild(tag);
+}`
+
 function RootDocument({ children }: { children: ReactNode }) {
   const lang = parseLang(Route.useSearch().lang)
   return (
     <html lang={LANG_TAGS[lang].html}>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: analytics }} />
       </head>
       <body>
         {children}

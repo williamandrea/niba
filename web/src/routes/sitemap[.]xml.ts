@@ -44,6 +44,10 @@ export const Route = createFileRoute('/sitemap.xml')({
         const guide = '/meditation/'
         if (entries.has(guide) && (entries.get(guide) ?? '') < '2026-12-27') entries.set(guide, '2026-12-27')
 
+        // The bilingual biographies live outside Sanity.
+        const teachersUpdated = entries.get('/teachers/')
+        if (!teachersUpdated || teachersUpdated < '2026-12-27') entries.set('/teachers/', '2026-12-27')
+
         // Every page in both languages, each listing its translations.
         const urls = [...entries]
           .flatMap(([path, updated]) => {

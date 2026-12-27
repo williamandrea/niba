@@ -24,7 +24,7 @@ export function TeacherPhoto({
         aspect={4 / 5}
         sizes={sizes}
         widths={[240, 360, 480, 640, 800]}
-        alt={photo.alt ? undefined : name}
+        alt={photo.alt?.trim() && !/^[a-z]+(?:-[a-z]+)+$/.test(photo.alt) ? undefined : name}
         className={`w-full object-cover ${className}`}
       />
     )

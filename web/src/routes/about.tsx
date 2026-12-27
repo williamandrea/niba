@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { buildHead, breadcrumbs, headContext } from '~/lib/seo'
 import { getPage } from '~/lib/sanity/api'
-import { langDeps, useT } from '~/lib/i18n'
+import { localizePath, useLang, langDeps, useT } from '~/lib/i18n'
 import { PageView } from '~/components/page/PageView'
 
 export const Route = createFileRoute('/about')({
@@ -21,6 +21,16 @@ export const Route = createFileRoute('/about')({
   },
   component: function Page() {
     const t = useT()
-    return <PageView page={Route.useLoaderData()} fallbackTitle={t.aboutUs} />
+    const lang = useLang()
+    return (
+      <>
+        <PageView page={Route.useLoaderData()} fallbackTitle={t.aboutUs} />
+        <p className="mx-auto max-w-3xl px-4 pb-12 text-center">
+          <a className="text-brown-700 underline underline-offset-4" href={localizePath('/teachers/', lang)}>
+            {lang === 'id' ? 'Kenali para guru meditasi Na Uyana' : 'Meet the meditation teachers of Na Uyana'}
+          </a>
+        </p>
+      </>
+    )
   },
 })

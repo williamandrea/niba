@@ -1,0 +1,70 @@
+name: Manual nauyana.id deployment
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to nauyana.id after verification
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency: nauyana-production
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify existing Worker and domain
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          account = '/accounts/e71f8c6c97522b3b8852172389fbac12/workers'
+          def get(path):
+              req = urllib.request.Request('https://api.cloudflare.com/client/v4' + path,
+                  headers={'Authorization': 'Bearer ' + os.environ['TOKEN']})
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as r:
+                      return json.load(r)['result']
+              except urllib.error.HTTPError as e:
+                  print('Cloudflare HTTP', e.code, 'for', path.split('?')[0].split('/')[-1])
+                  return None
+          if not (get(account + '/scripts/niba/deployments') or {}).get('deployments'):
+              raise SystemExit('Missing active deployment')
+          print('Existing niba deployment confirmed')
+          domains = get(account + '/domains?hostname=nauyana.id') or []
+          if not any(d['hostname']=='nauyana.id' and d['service']=='niba' for d in domains):
+              zones = get('/zones?name=nauyana.id') or []
+              routes = [r for z in zones for r in (get('/zones/'+z['id']+'/workers/routes') or [])]
+              if not any(r.get('script')=='niba' and r['pattern'] in ('nauyana.id/*','https://nauyana.id/*') for r in routes):
+                  raise SystemExit('Cannot confirm nauyana.id points to niba')
+          print('Verified nauyana.id targets niba')
+          PY
+  publish:
+    needs: verify
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    env:
+      SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      SANITY_DATASET: production
+      SITE_URL: https://nauyana.id
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: test -n "$SANITY_PROJECT_ID"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm --filter web build
+      - run: pnpm exec wrangler deploy --name niba --keep-vars
+        working-directory: web
+        env:
+          CLOUDFLARE_ACCOUNT_ID: e71f8c6c97522b3b8852172389fbac12
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -429,7 +429,7 @@ export function MeditationGuide({ lang }: { lang: Lang }) {
             <a
               className={link}
               href={url}
-              onClick={url.includes('drive.google') ? track('meditation_pdf_click') : undefined}
+              onClick={url?.includes('drive.google') ? track('meditation_pdf_click') : undefined}
             >
               {label}
             </a>

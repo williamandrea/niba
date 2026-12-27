@@ -1,6 +1,8 @@
 node_modules
 dist
+.vercel
 .wrangler
+.output
 .sanity
 pnpm-lock.yaml
 **/routeTree.gen.ts

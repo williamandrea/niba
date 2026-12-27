@@ -9,11 +9,12 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
+      '**/.vercel/**',
       '**/.wrangler/**',
+      '**/.output/**',
       '**/.sanity/**',
       '**/routeTree.gen.ts',
       '**/sanity.types.ts',
-      'web/worker-configuration.d.ts',
     ],
   },
   js.configs.recommended,

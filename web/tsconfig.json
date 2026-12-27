@@ -1,6 +1,6 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "dist", ".wrangler"],
+  "exclude": ["node_modules", "dist", ".vercel", ".output"],
   "compilerOptions": {
     "strict": true,
     "noUncheckedIndexedAccess": true,

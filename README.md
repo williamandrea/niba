@@ -3,7 +3,7 @@
 The website for [nauyana.id](https://nauyana.id): a Theravada Buddhist community in Medan
 with a Sunday Dhamma school for children (NIBA), weekly programs, and retreats.
 
-- **Website:** TanStack Start (React, TypeScript) + Tailwind CSS v4, on Cloudflare Workers (free plan).
+- **Website:** TanStack Start (React, TypeScript) + Tailwind CSS v4, on Vercel.
 - **Content:** Sanity (free plan). Volunteers edit everything in Sanity Studio, a separate app at
   `https://<name>.sanity.studio`.
 - **Two languages:** English at the usual addresses (`/about/`) and Indonesian under `/id/`
@@ -13,10 +13,10 @@ with a Sunday Dhamma school for children (NIBA), weekly programs, and retreats.
 
 ## Repo layout
 
-| Folder    | What it is                                                  |
-| --------- | ----------------------------------------------------------- |
-| `web/`    | The public website (TanStack Start, deployed to Cloudflare) |
-| `studio/` | Sanity Studio, where admins edit content (`sanity deploy`)  |
+| Folder    | What it is                                                 |
+| --------- | ---------------------------------------------------------- |
+| `web/`    | The public website (TanStack Start, deployed to Vercel)    |
+| `studio/` | Sanity Studio, where admins edit content (`sanity deploy`) |
 
 pnpm workspaces. ESLint + Prettier at the root.
 
@@ -24,7 +24,7 @@ pnpm workspaces. ESLint + Prettier at the root.
 
 - Node.js 22+ and pnpm 10 (`corepack enable`)
 - A free [Sanity](https://www.sanity.io) account and project
-- A free [Cloudflare](https://dash.cloudflare.com) account
+- Access to the existing [Vercel](https://vercel.com) project
 
 ## 1. Set up
 
@@ -71,69 +71,31 @@ pnpm typegen        # studio/schema.json → web/src/lib/sanity/sanity.types.ts
 
 Before pushing: `pnpm check` (lint, type-check, formatting).
 
-## 3. Deploy the website (Cloudflare Workers)
+## 3. Deploy the website with Vercel CLI
 
-The site deploys with **GitHub Actions** (`.github/workflows/deploy.yml`). Every pull request
-gets checks (lint, types, format), a build, and a preview link posted on the PR. Every push to
-`main` does the same checks and build, then updates the live site.
+GitHub Actions checks pushes to main and pull requests. Set the repository variable
+`SANITY_PROJECT_ID` for CI. Production releases are manual. Start from a clean checkout
+with the production Sanity project, `SANITY_DATASET=production` and `SITE_URL=https://nauyana.id`.
+Install the Vercel CLI and sign in with access to the existing team.
 
-One-time setup:
+From the repository root, link the web directory to the existing project and build a
+production candidate without moving the domain:
 
-1. Cloudflare → **My Profile → API Tokens → Create Token** → template **Edit Cloudflare
-   Workers** → create, then copy the token.
-2. GitHub repo → **Settings → Secrets and variables → Actions**:
-   - **Secrets** tab: `CLOUDFLARE_API_TOKEN` = the token.
-   - **Variables** tab: `SANITY_PROJECT_ID` = the Sanity project ID.
-3. If the repo was connected to Cloudflare **Workers Builds** before, disconnect it
-   (Workers & Pages → `niba` → **Settings → Builds → Disconnect**) so the code isn't built twice.
-
-`SANITY_DATASET` (`production`), `SITE_URL` (`https://nauyana.id`) and the Cloudflare account ID
-are set in the workflow file. The Worker is named `niba`, and the `name` in `web/wrangler.jsonc`
-must stay the same. `web/wrangler.jsonc` has the required (empty) `previews` block for
-`wrangler preview`.
-
-If a run fails, open the PR's **Checks** tab or the repo's **Actions** tab to read the log.
-To run it again without a code change, use **Re-run jobs** there.
-
-Manual deploy from your machine: `pnpm --filter web run deploy` (after `npx wrangler login`).
-
-### Custom domain (nauyana.id)
-
-1. Add `nauyana.id` to Cloudflare (Websites → Add a domain, free plan) and switch the domain's
-   nameservers at your registrar to the two Cloudflare gives you. Wait until it shows **Active**.
-2. Workers & Pages → `niba` → **Settings → Domains & Routes → Add → Custom domain**:
-   add `nauyana.id`, then `www.nauyana.id`. Cloudflare creates the DNS records and certificate.
-3. Redirect `www` to the bare domain: Rules → **Redirect Rules** → "Redirect from WWW to root" template.
-4. Remove the old WordPress DNS records for the root only after the Worker domain works.
-
-Pages served from any other address (`*.workers.dev`, PR previews) send `X-Robots-Tag: noindex`,
-so only the `SITE_URL` address shows up in Google.
-
-### Caching
-
-Every page is server-rendered and sent with:
-
-```
-Cache-Control: public, s-maxage=300, stale-while-revalidate=86400
-Cloudflare-CDN-Cache-Control: max-age=300, stale-while-revalidate=86400
+```bash
+vercel link --cwd web --project nauyana-website --scope w1l4n1999-1020s-projects --yes
+pnpm check
+pnpm --filter web run deploy
 ```
 
-`wrangler.jsonc` turns on **Workers Caching**, so Cloudflare serves cached pages without running
-the Worker. Admin edits appear within about 5 minutes. The cache belongs to each deployed
-version of the Worker, so a new deploy (for example **Re-run jobs** on the latest `main` run in
-GitHub Actions) starts with an empty cache. Zone-level "Purge cache" in the dashboard does not
-affect it.
+Nitro generates the prebuilt deployment in `web/.vercel/output`. Verify the returned URL
+in English and Indonesian, check portraits, links and the sitemap, then promote that URL:
 
-### Bundle size
+```bash
+vercel promote <deployment-url> --scope w1l4n1999-1020s-projects
+vercel inspect nauyana.id --scope w1l4n1999-1020s-projects
+```
 
-Measured with `pnpm --filter web build` then `npx wrangler deploy --dry-run` (in `web/`):
-
-| Date       | Total upload | Gzip    | Free plan limit (Worker size, uncompressed) |
-| ---------- | ------------ | ------- | ------------------------------------------- |
-| 2026-10-01 | 1,454 KiB    | 319 KiB | 64 MiB                                      |
-
-Re-check after the first real deploy (the dashboard shows the size of each version) and update
-this table. The Studio is a separate app, so it never adds to the Worker.
+Check both language paths again on nauyana.id. Preview hosts send `X-Robots-Tag: noindex`.
 
 ## 4. Deploy the Studio
 
@@ -234,7 +196,7 @@ The section stays hidden until a feed link is added.
 4. Studio → **Homepage sections** → **Instagram** tab → paste it in **Behold feed link** → **Publish**.
 
 Behold's free plan updates once a day and allows 1,200 feed requests a month. The website keeps
-the feed in Cloudflare's cache for 6 hours, so it stays well under that. If Behold is down or the
+the feed in memory for up to 6 hours per server instance. If Behold is down or the
 limit is reached, the section hides by itself and the rest of the page still works.
 
 ## Routes
@@ -267,10 +229,8 @@ Choices made where the brief was open, or where the current docs required a chan
    quote, and short section intros. The brief listed these under Settings but also asked for a
    separate "Homepage sections" desk item; two documents is the simplest way to give both.
    Settings keeps site name, logo, menu, footer, and default SEO.
-2. **Edge caching uses Workers Caching plus an extra header.** Cloudflare's docs say responses
-   from a Worker are cached only with `"cache": { "enabled": true }`, and that `s-maxage`
-   turns off `stale-while-revalidate`. So pages send the requested `Cache-Control` and also
-   `Cloudflare-CDN-Cache-Control: max-age=300, stale-while-revalidate=86400` for the edge.
+2. **Page caching.** Successful pages use a five-minute shared cache and allow stale
+   responses while refreshing. Missing pages are cached for one minute.
 3. **Sanity is only called from server functions** (`web/src/lib/sanity/api.ts`). This keeps
    `@sanity/client` out of the browser bundle, and client-side page changes are cached too.
 4. **One `.env` at the repo root** for both apps. The website gets the public values at
@@ -306,9 +266,7 @@ Choices made where the brief was open, or where the current docs required a chan
     Creator account, but Behold needs no Meta developer app and renews Instagram's 60-day access
     key by itself. The free plan gives 6 posts. The feed link lives in the Studio, so it can be
     changed without a deploy; the website only accepts `https://feeds.behold.so/…` links.
-19. **Deploys use GitHub Actions, not Workers Builds.** Workers Builds only shows its logs in the
-    Cloudflare dashboard. GitHub Actions shows them on the PR, runs the code checks on every PR,
-    and is free (2,000 minutes a month for private repos; a run takes about 2).
+19. **GitHub Actions runs checks.** Use the Vercel CLI to publish the verified build.
 20. **Translations are per field, not per document.** Each text field holds English and
     Indonesian side by side, so photos, dates, contacts and slugs are entered once, and a missing
     translation falls back to English field by field. The other common way (a separate copy of each
@@ -316,7 +274,7 @@ Choices made where the brief was open, or where the current docs required a chan
 21. **English keeps the old addresses; Indonesian is under `/id/`.** Old links and Google results
     keep working. Pages list each other with `hreflang` tags and in the sitemap. Slugs are shared,
     so `/dhammapada/<slug>/` becomes `/id/dhammapada/<slug>/`.
-22. **No automatic language choice from the browser.** Pages are cached at Cloudflare's edge per
+22. **No automatic language choice from the browser.** Pages are cached by the CDN per
     address; choosing by browser language would need a redirect on every visit and break that.
     Visitors pick with the switch, and links keep their choice.
 23. **Photo alt text is one language** (written in English). Two alt boxes on every photo would be a

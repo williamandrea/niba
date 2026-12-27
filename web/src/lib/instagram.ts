@@ -3,9 +3,7 @@
  * (https://behold.so/docs/json-feeds/). Admins paste the feed link in the
  * Studio (Homepage sections → Instagram).
  *
- * Behold's free plan counts every request to the feed and allows 1,200 a
- * month, so the Worker keeps the feed in Cloudflare's cache for 6 hours.
- * Behold only refreshes free feeds once a day anyway.
+ * Cache the raw feed per server instance so both languages share one response.
  */
 
 import type { Lang } from './i18n'
@@ -43,6 +41,9 @@ type BeholdPost = {
   sizes?: Partial<Record<'small' | 'medium' | 'large' | 'full', BeholdSize>>
 }
 
+type BeholdResponse = { username?: string; posts?: BeholdPost[] } | BeholdPost[]
+let feedCache: { url: string; data: BeholdResponse; expires: number } | undefined
+
 /** Returns null when the link is missing or wrong, or Behold can't be reached. The section then hides. */
 export async function fetchInstagramFeed(
   feedUrl: string | null | undefined,
@@ -50,13 +51,13 @@ export async function fetchInstagramFeed(
 ): Promise<InstagramFeed | null> {
   if (!feedUrl || !FEED_PATTERN.test(feedUrl)) return null
   try {
-    const res = await fetch(feedUrl, {
-      signal: AbortSignal.timeout(3000),
-      // Cloudflare's subrequest cache (not part of the standard RequestInit type).
-      cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
-    } as RequestInit)
-    if (!res.ok) return null
-    const data = (await res.json()) as { username?: string; posts?: BeholdPost[] } | BeholdPost[]
+    if (!feedCache || feedCache.url !== feedUrl || feedCache.expires <= Date.now()) {
+      const res = await fetch(feedUrl, { signal: AbortSignal.timeout(3000) })
+      if (!res.ok) return null
+      const data = (await res.json()) as BeholdResponse
+      feedCache = { url: feedUrl, data, expires: Date.now() + CACHE_SECONDS * 1000 }
+    }
+    const { data } = feedCache
     const posts = Array.isArray(data) ? data : (data.posts ?? [])
     return {
       username: Array.isArray(data) ? null : (data.username ?? null),

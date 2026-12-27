@@ -23,7 +23,7 @@ import { localize, type Localized } from './localize'
 import { fetchInstagramFeed } from '../instagram'
 
 /*
- * Server functions: Sanity is only called from the Worker, so @sanity/client
+ * Server functions: Sanity is only called on the server, so @sanity/client
  * stays out of the browser bundle. GET responses are cached at the edge
  * (see src/server.ts). Each one takes the page's language and returns text
  * in that language (English where a translation is missing).

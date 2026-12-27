@@ -3,7 +3,9 @@
 !.env.example
 node_modules/
 dist/
+.vercel/
 .wrangler/
+.output/
 .sanity/
 .tanstack/
 .dev.vars*

@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
-import { cloudflare } from '@cloudflare/vite-plugin'
+import { nitro } from 'nitro/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -31,6 +31,11 @@ export default defineConfig(({ mode }) => {
     define: {
       __PUBLIC_ENV__: JSON.stringify(publicEnv),
     },
-    plugins: [tailwindcss(), cloudflare({ viteEnvironment: { name: 'ssr' } }), tanstackStart(), viteReact()],
+    plugins: [
+      tailwindcss(),
+      tanstackStart(),
+      nitro({ preset: 'vercel', vercel: { functions: { runtime: 'nodejs26.x' } } }),
+      viteReact(),
+    ],
   }
 })

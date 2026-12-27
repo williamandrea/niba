@@ -16,6 +16,13 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      - name: Inspect public site without credentials
+        run: |
+          for path in / /id/; do
+            curl -fsS --max-time 20 -D headers "https://nauyana.id$path" -o page || continue
+            grep -Ei '^(HTTP/|server:|x-vercel-|cf-cache-status:|x-powered-by:|location:|last-modified:)' headers || true
+            if grep -q 'G-RCFYE737BV' page; then echo "GA4 present on $path"; else echo "GA4 missing on $path"; fi
+          done
       - name: Verify existing Worker and domain
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -32,14 +39,20 @@ jobs:
               except urllib.error.HTTPError as e:
                   print('Cloudflare HTTP', e.code, 'for', path.split('?')[0].split('/')[-1])
                   return None
-          if not (get(account + '/scripts/niba/deployments') or {}).get('deployments'):
+          deployments = (get(account + '/scripts/niba/deployments') or {}).get('deployments')
+          if not deployments:
               raise SystemExit('Missing active deployment')
-          print('Existing niba deployment confirmed')
+          print('Latest niba deployment:', deployments[0].get('created_on'))
           domains = get(account + '/domains?hostname=nauyana.id') or []
-          if not any(d['hostname']=='nauyana.id' and d['service']=='niba' for d in domains):
+          print('Custom domain matches:', [(d.get('service'), d.get('enabled')) for d in domains if d['hostname']=='nauyana.id'])
+          if not any(d['hostname']=='nauyana.id' and d['service']=='niba' and d.get('enabled', True) for d in domains):
               zones = get('/zones?name=nauyana.id') or []
               routes = [r for z in zones for r in (get('/zones/'+z['id']+'/workers/routes') or [])]
+              print('Visible nauyana.id zones:', len(zones))
+              print('Root routes:', [(r['pattern'], r.get('script')) for r in routes if r['pattern'].endswith('nauyana.id/*')])
               if not any(r.get('script')=='niba' and r['pattern'] in ('nauyana.id/*','https://nauyana.id/*') for r in routes):
+                  pages = get(account.removesuffix('/workers') + '/pages/projects') or []
+                  print('Pages matches:', [p['name'] for p in pages if 'nauyana.id' in (p.get('domains') or [])])
                   raise SystemExit('Cannot confirm nauyana.id points to niba')
           print('Verified nauyana.id targets niba')
           PY

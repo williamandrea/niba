@@ -80,11 +80,14 @@ const copy = {
 const sources = [
   ['Na Uyana · Venerable Teachers', 'https://nauyana.org/venerable-teachers-english/'],
   ['Na Uyana · Na Uyana Aranya', 'https://nauyana.org/na-uyana-english/'],
-  ['Na Uyana · Footprints on the Wonderful Path to Buddhahood', 'https://nauyana.org/'],
+  [
+    'Na Uyana · Footprints on the Wonderful Path to Buddhahood',
+    'https://drive.google.com/file/d/1hHvmAFqW3DVhBfkzKUg4MKjjaHELIjS5/view?usp=sharing',
+  ],
   ['Pa-Auk Forest Monastery · The Principal Teacher', 'https://www.paaukforestmonastery.org/about-us'],
   [
     'Buddhist Publication Society · The Seven Stages of Purification and the Insight Knowledges',
-    'https://www.bps.lk/index.php/book/seven-stages-of-purification-the-and-the-insight-knowledges',
+    'https://bps.lk/book/the-seven-stages-of-purification-the-and-the-insight-knowledges',
   ],
 ] as const
 const paths = ['/about/', '/meditation/', '/books/', '/residing-venerables/', '/blog/', '/videos/']

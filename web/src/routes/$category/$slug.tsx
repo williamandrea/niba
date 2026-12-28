@@ -4,7 +4,8 @@ import { LANG_TAGS, langDeps, useLang, useT } from '~/lib/i18n'
 import { getPost } from '~/lib/sanity/api'
 import { formatDate } from '~/lib/dates'
 import { clean } from '~/lib/text'
-import { ArticleHeader, RelatedArticles } from '~/components/article/ArticleLayout'
+import { ReadingNavigation, RelatedArticles } from '~/components/article/ReadingNavigation'
+import { ArticleHeader } from '~/components/article/ArticleLayout'
 import { RichText } from '~/components/portable-text/RichText'
 import { SanityImage } from '~/components/ui/SanityImage'
 
@@ -95,7 +96,20 @@ function PostPage() {
           <RichText value={post.body} className="prose-nu max-w-none" />
         </div>
       </article>
-      <RelatedArticles title={t.moreArticles(clean(post.category?.title))} articles={post.related} />
+      {post.category?.slug === 'dhammapada' && (
+        <ReadingNavigation
+          previous={post.previous}
+          next={post.next}
+          previousLabel={t.previousVerse}
+          nextLabel={t.nextVerse}
+          collection={
+            <Link to="/blog/" search={{ category: 'dhammapada' }}>
+              {t.dhammapadaArticles}
+            </Link>
+          }
+        />
+      )}
+      <RelatedArticles title={t.relatedArticles} links={post.related} />
     </>
   )
 }

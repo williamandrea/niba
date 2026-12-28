@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
 import { useT } from '~/lib/i18n'
-import { ArticleCard, type ArticleCardData } from '~/components/cards/ArticleCard'
 import { LotusMandala } from '~/components/ui/LotusMandala'
 
 /** Title band of an article: breadcrumb links, the page's h1 and a line under it. */
@@ -32,24 +31,5 @@ export function ArticleHeader({
         {children && <p className="mt-4 text-ink/80">{children}</p>}
       </div>
     </header>
-  )
-}
-
-/** "More …" cards under an article. */
-export function RelatedArticles({ title, articles }: { title: string; articles: ArticleCardData[] }) {
-  if (!articles.length) return null
-  return (
-    <section aria-labelledby="related-title" className="bg-cream-100 py-section">
-      <div className="mx-auto max-w-site px-4 sm:px-6">
-        <h2 id="related-title" className="mb-8">
-          {title}
-        </h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {articles.map((a) => (
-            <ArticleCard key={a._id} article={a} />
-          ))}
-        </div>
-      </div>
-    </section>
   )
 }

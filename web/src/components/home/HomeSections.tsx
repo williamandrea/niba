@@ -112,6 +112,42 @@ function IntroText({ text }: { text: string }) {
     })
 }
 
+export function DhammaResources() {
+  const t = useT()
+  const link = `inline-flex min-h-11 items-center ${resourceLink}`
+  return (
+    <nav aria-labelledby="dhamma-resources" className="border-y border-gold-400/30 bg-cream-100">
+      <div className="mx-auto max-w-site px-4 py-6 sm:px-6">
+        <h2 id="dhamma-resources" className="text-h3">
+          {t.dhammaResources}
+        </h2>
+        <ul className="mt-2 flex flex-wrap gap-x-6">
+          <li>
+            <Link to="/$slug/" params={{ slug: 'meditation' }} className={link}>
+              {t.learnMeditation}
+            </Link>
+          </li>
+          <li>
+            <Link to="/blog/" search={{ category: 'dhammapada' }} className={link}>
+              {t.dhammapadaArticles}
+            </Link>
+          </li>
+          <li>
+            <Link to="/chanting/" className={link}>
+              {t.browseChants}
+            </Link>
+          </li>
+          <li>
+            <Link to="/books/" className={link}>
+              {t.browseBooks}
+            </Link>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  )
+}
+
 export function Intro({
   heading,
   text,
@@ -269,14 +305,6 @@ export function ProgramsSection({
           <ProgramCard key={p._id} program={p} outlineButton />
         ))}
       </div>
-      <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
-        <Link to="/$slug/" params={{ slug: 'meditation' }} className={resourceLink}>
-          {t.learnMeditation}
-        </Link>
-        <Link to="/chanting/" className={resourceLink}>
-          {t.browseChants}
-        </Link>
-      </div>
     </Section>
   )
 }
@@ -424,11 +452,6 @@ export function LatestArticles({ articles }: { articles: ArticleCardData[] }) {
         {articles.map((a) => (
           <ArticleCard key={a._id} article={a} />
         ))}
-      </div>
-      <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
-        <Link to="/books/" className={resourceLink}>
-          {t.browseBooks}
-        </Link>
       </div>
     </Section>
   )

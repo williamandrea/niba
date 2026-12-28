@@ -94,8 +94,9 @@ export const POST_QUERY =
   publishedAt,
   body,
   seo,
-  "related": *[_type == "post" && category._ref == ^.category._ref && _id != ^._id] | order(publishedAt desc)[0...3]{
-    _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt
+  "siblings": *[_type == "post" && category._ref == ^.category._ref && defined(slug.current)] | order(publishedAt desc, _id asc){
+    title, "slug": slug.current,
+    "storyHeading": select($category == "dhammapada" => body.en[_type == "block" && style in ["h2","h3","h4"] && children[0].text match "story"][0].children[0].text)
   }
 }`)
 
@@ -172,9 +173,8 @@ export const CHANTING_PAGE_QUERY =
   intro,
   body[]{ _key, heading, content },
   seo,
-  "related": *[_type == "page" && string::startsWith(slug.current, $prefix) && _id != ^._id] | order(title.en asc)[0...3]{
-    _id, title, "slug": slug.current, intro
-  }
+  "collectionOrder": *[_type == "page" && slug.current == "chanting"][0].body[].content.en[].markDefs[].href,
+  "siblings": *[_type == "page" && string::startsWith(slug.current, $prefix)]{ title, "slug": slug.current }
 }`)
 
 export const VIDEOS_QUERY = defineQuery(`{

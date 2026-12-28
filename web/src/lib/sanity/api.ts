@@ -18,6 +18,7 @@ import {
 } from './queries'
 import { todayInMedan } from '../dates'
 import { parseLang, type Lang } from '../i18n'
+import { articleLinks, chantLinks } from '../reading-links'
 import { CHANTING_PREFIX } from '../paths'
 import { localize, type Localized } from './localize'
 import { fetchInstagramFeed } from '../instagram'
@@ -105,7 +106,8 @@ export const getPost = createServerFn({ method: 'GET' })
   .handler(async ({ data: { lang, ...params } }) => {
     const post = await fetchQuery(sanityClient.fetch(POST_QUERY, params), lang)
     if (!post) throw notFound()
-    return post
+    const { siblings, ...article } = post
+    return { ...article, ...articleLinks(siblings, params.category, params.slug) }
   })
 
 export const getEvents = createServerFn({ method: 'GET' })
@@ -149,7 +151,8 @@ export const getChantingPage = createServerFn({ method: 'GET' })
   .handler(async ({ data: { lang, slug } }) => {
     const page = await fetchQuery(sanityClient.fetch(CHANTING_PAGE_QUERY, { slug, prefix: CHANTING_PREFIX }), lang)
     if (!page) throw notFound()
-    return page
+    const { siblings, collectionOrder, ...chant } = page
+    return { ...chant, ...chantLinks(siblings, collectionOrder ?? [], slug) }
   })
 
 export const getNiba = createServerFn({ method: 'GET' })

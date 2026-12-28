@@ -4,6 +4,7 @@ import { langDeps } from '~/lib/i18n'
 import { getHome } from '~/lib/sanity/api'
 import { clean } from '~/lib/text'
 import {
+  DhammaResources,
   EventsSection,
   FeaturedVerse,
   Hero,
@@ -66,6 +67,7 @@ function HomePage() {
       <TeachersSection teachers={data.teachers} />
       <VenerablesSection venerables={data.venerables} intro={home?.venerablesIntro} />
       <ProgramsSection programs={data.programs} intro={home?.programsIntro} />
+      <DhammaResources />
       <LatestArticles articles={data.articles} />
       <InstagramSection feed={data.instagram} heading={home?.instagram?.heading} />
       <FeaturedVerse featured={data.featured} />

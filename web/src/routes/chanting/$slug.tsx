@@ -3,7 +3,8 @@ import { buildHead, breadcrumbs, headContext } from '~/lib/seo'
 import { getChantingPage } from '~/lib/sanity/api'
 import { langDeps, useT } from '~/lib/i18n'
 import { clean } from '~/lib/text'
-import { ArticleHeader, RelatedArticles } from '~/components/article/ArticleLayout'
+import { ReadingNavigation, RelatedArticles } from '~/components/article/ReadingNavigation'
+import { ArticleHeader } from '~/components/article/ArticleLayout'
 import { RichText } from '~/components/portable-text/RichText'
 
 /** A paritta `page`, at /chanting/<slug>/, laid out like a blog post. */
@@ -37,7 +38,6 @@ export const Route = createFileRoute('/chanting/$slug')({
 function ChantingPage() {
   const page = Route.useLoaderData()
   const t = useT()
-  const category = { title: t.chanting, slug: 'chanting' }
   return (
     <>
       <article>
@@ -64,10 +64,14 @@ function ChantingPage() {
           ))}
         </div>
       </article>
-      <RelatedArticles
-        title={t.moreArticles(t.chanting)}
-        articles={page.related.map((p) => ({ ...p, category, coverImage: null, excerpt: p.intro }))}
+      <ReadingNavigation
+        previous={page.previous}
+        next={page.next}
+        previousLabel={t.previousChant}
+        nextLabel={t.nextChant}
+        collection={<Link to="/chanting/">{t.parittaCollection}</Link>}
       />
+      <RelatedArticles title={t.relatedChants} links={page.related} />
     </>
   )
 }

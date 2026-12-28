@@ -894,7 +894,7 @@ export type POST_LIST_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: POST_QUERY
-// Query: *[_type == "post" && slug.current == $slug && category->slug.current == $category][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  "category": category->{ title, "slug": slug.current },  coverImage,  excerpt,  publishedAt,  body,  seo,  "related": *[_type == "post" && category._ref == ^.category._ref && _id != ^._id] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt  }}
+// Query: *[_type == "post" && slug.current == $slug && category->slug.current == $category][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  "category": category->{ title, "slug": slug.current },  coverImage,  excerpt,  publishedAt,  body,  seo,  "siblings": *[_type == "post" && category._ref == ^.category._ref && defined(slug.current)] | order(publishedAt desc, _id asc){    title, "slug": slug.current,    "storyHeading": select($category == "dhammapada" => body.en[_type == "block" && style in ["h2","h3","h4"] && children[0].text match "story"][0].children[0].text)  }}
 export type POST_QUERY_RESULT = {
   _id: string
   _updatedAt: string
@@ -916,24 +916,10 @@ export type POST_QUERY_RESULT = {
   publishedAt: string
   body: LocaleBlockContent | null
   seo: Seo | null
-  related: Array<{
-    _id: string
+  siblings: Array<{
     title: LocaleString
     slug: string
-    category: {
-      title: LocaleString
-      slug: string
-    }
-    coverImage: {
-      asset?: SanityImageAssetReference
-      media?: unknown
-      hotspot?: SanityImageHotspot
-      crop?: SanityImageCrop
-      alt?: string
-      _type: 'image'
-    } | null
-    excerpt: LocaleText | null
-    publishedAt: string
+    storyHeading: string | null
   }>
 } | null
 
@@ -1230,7 +1216,7 @@ export type PAGE_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: CHANTING_PAGE_QUERY
-// Query: *[_type == "page" && slug.current == $slug && string::startsWith(slug.current, $prefix)][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  intro,  body[]{ _key, heading, content },  seo,  "related": *[_type == "page" && string::startsWith(slug.current, $prefix) && _id != ^._id] | order(title.en asc)[0...3]{    _id, title, "slug": slug.current, intro  }}
+// Query: *[_type == "page" && slug.current == $slug && string::startsWith(slug.current, $prefix)][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  intro,  body[]{ _key, heading, content },  seo,  "collectionOrder": *[_type == "page" && slug.current == "chanting"][0].body[].content.en[].markDefs[].href,  "siblings": *[_type == "page" && string::startsWith(slug.current, $prefix)]{ title, "slug": slug.current }}
 export type CHANTING_PAGE_QUERY_RESULT = {
   _id: string
   _updatedAt: string
@@ -1243,11 +1229,10 @@ export type CHANTING_PAGE_QUERY_RESULT = {
     content: LocaleBlockContent | null
   }> | null
   seo: Seo | null
-  related: Array<{
-    _id: string
+  collectionOrder: Array<string | null> | null
+  siblings: Array<{
     title: LocaleString
     slug: string
-    intro: LocaleText | null
   }>
 } | null
 
@@ -1369,14 +1354,14 @@ declare global {
     '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  siteName,\n  logo,\n  menu[]{ label, href, children[]{ label, href } },\n  footer{\n    quote,\n    quoteSource,\n    address,\n    mapsUrl,\n    email,\n    whatsapp,\n    "contacts": contacts[]->{ name, whatsapp },\n    usefulLinks[]{ label, href },\n    nibaBlurb,\n    nibaButton{ label, href },\n    socialLinks[]{ platform, label, url }\n  },\n  seo\n}': SETTINGS_QUERY_RESULT
     '{\n  "home": *[_type == "homepage" && _id == "homepage"][0]{\n    hero{ image, heading, paliVerse, meaning, tagline, button{ label, href } },\n    intro{ heading, text, images, buttons[]{ label, href } },\n    teacherQuote{ quote, teacher->{ fullName, shortName, photo, "slug": slug.current } },\n    programsIntro,\n    venerablesIntro,\n    instagram{ feedUrl, heading }\n  },\n  "featured": *[_type == "post" && category->slug.current == "dhammapada" && count(body.en[_type == "verse"]) > 0]\n    | order(publishedAt desc)[0]{\n      title,\n      "slug": slug.current,\n      "category": category->slug.current,\n      "verseEn": body.en[_type == "verse"][0]{ pali, meaning, reference },\n      "verseId": body.id[_type == "verse"][0]{ pali, meaning, reference }\n    },\n  "programs": *[_type == "program"] | order(order asc, name.en asc){\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  },\n  "events": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc)[0...6]{\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "hasPastEvents": count(*[_type == "event" && coalesce(endDate, startDate) < $today]) > 0,\n  "venerables": *[_type == "teacher" && role == "resident"\n      && (residencyStart <= $today || (!defined(residencyStart) && !defined(residencyEnd)))\n      && (!defined(residencyEnd) || residencyEnd >= $today)] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, residencyStart, residencyEnd\n  },\n  "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio\n  },\n  "articles": *[_type == "post" && defined(category)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt\n  }\n}': HOME_QUERY_RESULT
     '{\n  "posts": *[_type == "post" && defined(category)\n      && ($category == "" || category->slug.current == $category)\n      && ($search == "" || [title.en, title.id, excerpt.en, excerpt.id, pt::text(body.en), pt::text(body.id)] match $terms)]\n    | order(publishedAt desc){\n      _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt\n    },\n  "categories": *[_type == "category" && count(*[_type == "post" && references(^._id)]) > 0] | order(title.en asc){\n    title, "slug": slug.current\n  },\n  "page": *[_type == "page" && slug.current == "blog"][0]{ title, intro, seo }\n}': POST_LIST_QUERY_RESULT
-    '*[_type == "post" && slug.current == $slug && category->slug.current == $category][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  "category": category->{ title, "slug": slug.current },\n  coverImage,\n  excerpt,\n  publishedAt,\n  body,\n  seo,\n  "related": *[_type == "post" && category._ref == ^.category._ref && _id != ^._id] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt\n  }\n}': POST_QUERY_RESULT
+    '*[_type == "post" && slug.current == $slug && category->slug.current == $category][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  "category": category->{ title, "slug": slug.current },\n  coverImage,\n  excerpt,\n  publishedAt,\n  body,\n  seo,\n  "siblings": *[_type == "post" && category._ref == ^.category._ref && defined(slug.current)] | order(publishedAt desc, _id asc){\n    title, "slug": slug.current,\n    "storyHeading": select($category == "dhammapada" => body.en[_type == "block" && style in ["h2","h3","h4"] && children[0].text match "story"][0].children[0].text)\n  }\n}': POST_QUERY_RESULT
     '{\n  "upcoming": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc){\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "past": *[_type == "event" && coalesce(endDate, startDate) < $today] | order(startDate desc){\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "page": *[_type == "page" && slug.current == "events"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': EVENTS_QUERY_RESULT
     '*[_type == "event" && slug.current == $slug][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  type,\n  startDate,\n  endDate,\n  "sessions": sessions[]{ _key, label, start, end },\n  "guide": coalesce(guidedBy->fullName, guidedByText),\n  "guideSlug": guidedBy->slug.current,\n  audience,\n  image,\n  description,\n  "contacts": contacts[]->{ name, whatsapp },\n  seo\n}': EVENT_QUERY_RESULT
     '{\n  "programs": *[_type == "program"] | order(order asc, name.en asc){\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, images, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  },\n  "page": *[_type == "page" && slug.current == "programs"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': PROGRAMS_QUERY_RESULT
     '{\n  "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio\n  },\n  "page": *[_type == "page" && slug.current == "teachers"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': TEACHERS_QUERY_RESULT
     '{\n  "venerables": *[_type == "teacher" && role == "resident"] | order(residencyStart desc, order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio, residencyStart, residencyEnd\n  },\n  "page": *[_type == "page" && slug.current == "residing-venerables"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': VENERABLES_QUERY_RESULT
     '*[_type == "page" && slug.current == $slug][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  intro,\n  body[]{ _key, heading, content, images, background, photoLayout, accordion, bookCovers[]{ href, title, image } },\n  seo\n}': PAGE_QUERY_RESULT
-    '*[_type == "page" && slug.current == $slug && string::startsWith(slug.current, $prefix)][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  intro,\n  body[]{ _key, heading, content },\n  seo,\n  "related": *[_type == "page" && string::startsWith(slug.current, $prefix) && _id != ^._id] | order(title.en asc)[0...3]{\n    _id, title, "slug": slug.current, intro\n  }\n}': CHANTING_PAGE_QUERY_RESULT
+    '*[_type == "page" && slug.current == $slug && string::startsWith(slug.current, $prefix)][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  intro,\n  body[]{ _key, heading, content },\n  seo,\n  "collectionOrder": *[_type == "page" && slug.current == "chanting"][0].body[].content.en[].markDefs[].href,\n  "siblings": *[_type == "page" && string::startsWith(slug.current, $prefix)]{ title, "slug": slug.current }\n}': CHANTING_PAGE_QUERY_RESULT
     '{\n  "videos": *[_type == "video" && defined(driveUrl)] | order(_createdAt desc, order desc, title.en asc){\n    _id, title, driveUrl,\n    "article": article->{ "slug": slug.current, "category": category->slug.current }\n  },\n  "page": *[_type == "page" && slug.current == "videos"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': VIDEOS_QUERY_RESULT
     '{\n  "page": *[_type == "page" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo\n  },\n  "program": *[_type == "program" && (slug.current match "niba*" || name.en match "NIBA")] | order(order asc)[0]{\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, button{ label, href }, registrationForm{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  }\n}': NIBA_QUERY_RESULT
     '{\n  "posts": *[_type == "post" && defined(slug.current) && defined(category)]{\n    "slug": slug.current, "category": category->slug.current, _updatedAt\n  },\n  "events": *[_type == "event" && defined(slug.current)]{ "slug": slug.current, _updatedAt },\n  "pages": *[_type == "page" && defined(slug.current)]{ "slug": slug.current, _updatedAt }\n}': SITEMAP_QUERY_RESULT

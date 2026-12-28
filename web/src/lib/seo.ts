@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { env } from '~/env'
 import type { ResolvedSettings } from './settings'
-import { hasImage, urlFor, type SanityImageSource } from './sanity/image'
+import { hasImage, imageAlt, urlFor, type SanityImageSource } from './sanity/image'
 import { clean } from './text'
 import { DEFAULT_LANG, LANGS, LANG_TAGS, localizePath, type Lang } from './i18n'
 import { messages } from './messages'
@@ -37,13 +37,22 @@ type HeadInput = {
 /** Full URL for a site path, in the given language. */
 export const absoluteUrl = (path: string, lang: Lang = DEFAULT_LANG) => `${env.SITE_URL}${localizePath(path, lang)}`
 
+export function languageAlternates(path: string) {
+  return [
+    ...LANGS.map((lang) => ({ hrefLang: LANG_TAGS[lang].html, href: absoluteUrl(path, lang) })),
+    { hrefLang: 'x-default', href: absoluteUrl(path) },
+  ]
+}
+
 export function ogImageUrl(image: SanityImageSource | null | undefined) {
   return hasImage(image) ? urlFor(image).width(1200).height(630).fit('crop').format('jpg').url() : undefined
 }
 
 function trimDescription(text: string, max = 160) {
   const t = text.replace(/\s+/g, ' ').trim()
-  return t.length <= max ? t : `${t.slice(0, max - 1).replace(/\s+\S*$/, '')}…`
+  if (t.length <= max) return t
+  const end = t.lastIndexOf(' ', max - 1)
+  return `${t.slice(0, end > 0 ? end : max - 1)}…`
 }
 
 /** Title, description, canonical, Open Graph, Twitter card, and JSON-LD for a route's `head`. */
@@ -63,13 +72,20 @@ export function buildHead({
   const lang = settings?.lang ?? DEFAULT_LANG
   const siteName = settings?.siteName ?? SITE_NAME
   const defaults = settings?.seo
-  const pageTitle = clean(seo?.title) || title
-  const fullTitle = pageTitle ? `${pageTitle} | ${siteName}` : clean(defaults?.title) || siteName
+  const pageTitle = clean(seo?.title) || clean(title)
+  const branded = `${pageTitle} | ${siteName}`
+  const fullTitle = pageTitle
+    ? branded.length <= 60 && !pageTitle.toLowerCase().includes(siteName.toLowerCase())
+      ? branded
+      : pageTitle
+    : clean(defaults?.title) || siteName
   const desc = trimDescription(
     clean(seo?.description) || clean(description) || clean(defaults?.description) || messages(lang).siteDescription,
   )
   const url = absoluteUrl(path, lang)
-  const img = ogImageUrl(seo?.ogImage) ?? ogImageUrl(image) ?? ogImageUrl(defaults?.ogImage)
+  const shareImage = [seo?.ogImage, image, defaults?.ogImage].find(hasImage)
+  const img = ogImageUrl(shareImage)
+  const alt = imageAlt(shareImage, lang)
 
   const meta: MetaTag[] = [
     { title: fullTitle },
@@ -80,13 +96,23 @@ export function buildHead({
     { property: 'og:type', content: type },
     { property: 'og:site_name', content: siteName },
     { property: 'og:locale', content: LANG_TAGS[lang].og },
-    ...LANGS.filter((l) => l !== lang).map((l) => ({ property: 'og:locale:alternate', content: LANG_TAGS[l].og })),
+    ...LANGS.filter((l) => l !== lang && !noindex).map((l) => ({
+      property: 'og:locale:alternate',
+      content: LANG_TAGS[l].og,
+    })),
     { name: 'twitter:card', content: img ? 'summary_large_image' : 'summary' },
     { name: 'twitter:title', content: pageTitle || fullTitle },
     { name: 'twitter:description', content: desc },
     ...(img
       ? [
           { property: 'og:image', content: img },
+          { property: 'og:image:type', content: 'image/jpeg' },
+          ...(alt
+            ? [
+                { property: 'og:image:alt', content: alt },
+                { name: 'twitter:image:alt', content: alt },
+              ]
+            : []),
           { property: 'og:image:width', content: '1200' },
           { property: 'og:image:height', content: '630' },
           { name: 'twitter:image', content: img },
@@ -104,13 +130,7 @@ export function buildHead({
     meta,
     links: [
       { rel: 'canonical', href: url },
-      // The same page in each language, so search engines show the right one.
-      ...(noindex
-        ? []
-        : [
-            ...LANGS.map((l) => ({ rel: 'alternate', hrefLang: LANG_TAGS[l].html, href: absoluteUrl(path, l) })),
-            { rel: 'alternate', hrefLang: 'x-default', href: absoluteUrl(path) },
-          ]),
+      ...(noindex ? [] : languageAlternates(path).map((link) => ({ rel: 'alternate', ...link }))),
     ],
   }
 }
@@ -132,33 +152,55 @@ export function breadcrumbs(items: [string, string][], lang: Lang = DEFAULT_LANG
 
 /** The footer address as a schema.org PostalAddress. */
 export function postalAddress(address: string | null | undefined) {
-  if (!address) return undefined
+  const lines = clean(address)
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (!lines.length) return undefined
+  const street = lines.filter((line) => !/^\d{5}\s+Medan\b/i.test(line)).join(', ')
   return {
     '@type': 'PostalAddress',
-    streetAddress: clean(address).split('\n').slice(0, 2).join(', '),
+    ...(street ? { streetAddress: street } : {}),
     addressLocality: 'Medan',
     addressRegion: 'North Sumatra',
-    postalCode: /\b\d{5}\b/.exec(address)?.[0],
+    postalCode: /\b\d{5}\b/.exec(lines.join(' '))?.[0],
     addressCountry: 'ID',
   }
 }
 
+export const organizationId = () => `${absoluteUrl('/')}#organization`
+export const templeId = () => `${absoluteUrl('/')}#temple`
+
 export function organizationJsonLd(settings: ResolvedSettings) {
   const f = settings.footer
-  const logo = hasImage(settings.logo) ? urlFor(settings.logo).width(512).url() : undefined
-  const sameAs = f.socialLinks.map((s) => s.url).filter(Boolean)
+  const logo = hasImage(settings.logo) ? urlFor(settings.logo).width(512).url() : absoluteUrl('/logo.webp')
+  const sameAs = [
+    ...new Set(
+      f.socialLinks
+        .map((s) => s.url)
+        .filter((url) => url && /^https:\/\//i.test(url) && !/\/niba_nauyana\/?$/i.test(url)),
+    ),
+  ]
   const address = postalAddress(f.address)
+  const location = {
+    '@type': 'BuddhistTemple',
+    '@id': templeId(),
+    name: settings.siteName,
+    url: absoluteUrl('/'),
+    ...(address ? { address } : {}),
+    ...(f.mapsUrl ? { hasMap: f.mapsUrl } : {}),
+  }
   return {
     '@context': 'https://schema.org',
-    '@type': ['Organization', 'BuddhistTemple'],
-    '@id': `${absoluteUrl('/')}#organization`,
+    '@type': 'Organization',
+    '@id': organizationId(),
     name: settings.siteName,
-    url: absoluteUrl('/', settings.lang),
-    ...(logo ? { logo, image: logo } : {}),
+    url: absoluteUrl('/'),
+    logo,
+    location,
     ...(f.email ? { email: f.email } : {}),
     ...(f.whatsapp ? { telephone: f.whatsapp } : {}),
     ...(address ? { address } : {}),
-    ...(f.mapsUrl ? { hasMap: f.mapsUrl } : {}),
     ...(sameAs.length ? { sameAs } : {}),
   }
 }
@@ -166,16 +208,18 @@ export function organizationJsonLd(settings: ResolvedSettings) {
 /** schema.org EducationalOrganization for NIBA, the temple's Sunday Dhamma school. */
 export function nibaJsonLd(settings: ResolvedSettings, description?: string | null) {
   const address = postalAddress(settings.footer.address)
-  const sameAs = settings.footer.socialLinks.map((s) => s.url).filter((url) => url && /niba/i.test(url))
+  const sameAs = settings.footer.socialLinks
+    .map((s) => s.url)
+    .filter((url) => url && /^https:\/\//i.test(url) && /\/niba_nauyana\/?$/i.test(url))
   return {
     '@context': 'https://schema.org',
     '@type': 'EducationalOrganization',
     '@id': `${absoluteUrl('/niba/')}#niba`,
     name: 'Na Uyana International Buddhist Association',
     alternateName: 'NIBA',
-    url: absoluteUrl('/niba/', settings.lang),
+    url: absoluteUrl('/niba/'),
     ...(clean(description) ? { description: clean(description) } : {}),
-    parentOrganization: { '@id': `${absoluteUrl('/')}#organization` },
+    parentOrganization: { '@id': organizationId() },
     ...(address ? { address } : {}),
     ...(sameAs.length ? { sameAs } : {}),
   }
@@ -183,16 +227,15 @@ export function nibaJsonLd(settings: ResolvedSettings, description?: string | nu
 
 /** schema.org WebSite for the homepage, so Google shows the site's name in results. */
 export function websiteJsonLd(settings: ResolvedSettings | undefined) {
-  const lang = settings?.lang ?? DEFAULT_LANG
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${absoluteUrl('/')}#website`,
     name: settings?.siteName ?? SITE_NAME,
     alternateName: SITE_SHORT_NAME,
-    url: absoluteUrl('/', lang),
-    inLanguage: LANG_TAGS[lang].html,
-    publisher: { '@id': `${absoluteUrl('/')}#organization` },
+    url: absoluteUrl('/'),
+    inLanguage: LANGS.map((lang) => LANG_TAGS[lang].html),
+    publisher: { '@id': organizationId() },
   }
 }
 

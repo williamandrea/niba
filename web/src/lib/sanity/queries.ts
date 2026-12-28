@@ -51,7 +51,7 @@ export const HOME_QUERY = defineQuery(`{
     audience, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }
   },
   "events": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc)[0...6]{
-    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,
+    _id, title, "slug": slug.current, type, startDate, endDate, audience, image, shortDescription,
     "sessions": sessions[]{ label, start, end },
     "guide": coalesce(guidedBy->fullName, guidedByText)
   },
@@ -62,7 +62,7 @@ export const HOME_QUERY = defineQuery(`{
     _id, fullName, shortName, "slug": slug.current, photo, residencyStart, residencyEnd
   },
   "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){
-    _id, fullName, shortName, "slug": slug.current, photo, bio
+    _id, fullName, shortName, "slug": slug.current, photo
   },
   "articles": *[_type == "post" && defined(category)] | order(publishedAt desc)[0...3]{
     _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt
@@ -102,7 +102,7 @@ export const POST_QUERY =
 
 export const EVENTS_QUERY = defineQuery(`{
   "upcoming": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc){
-    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,
+    _id, title, "slug": slug.current, type, startDate, endDate, audience, image, shortDescription,
     "sessions": sessions[]{ label, start, end },
     "guide": coalesce(guidedBy->fullName, guidedByText)
   },
@@ -126,7 +126,10 @@ export const EVENT_QUERY = defineQuery(`*[_type == "event" && slug.current == $s
   "guide": coalesce(guidedBy->fullName, guidedByText),
   "guideSlug": guidedBy->slug.current,
   audience,
+  atTemple,
+  venue{ name, streetAddress, addressLocality, addressRegion, postalCode, addressCountry },
   image,
+  shortDescription,
   description,
   "contacts": contacts[]->{ name, whatsapp },
   seo
@@ -163,6 +166,9 @@ export const PAGE_QUERY = defineQuery(`*[_type == "page" && slug.current == $slu
   body[]{ _key, heading, content, images, background, photoLayout, accordion, bookCovers[]{ href, title, image } },
   seo
 }`)
+
+export const CHANTING_LIST_QUERY = defineQuery(`*[_type == "page" && string::startsWith(slug.current, $prefix)]
+  | order(title.en asc){ _id, title, "slug": slug.current }`)
 
 export const CHANTING_PAGE_QUERY =
   defineQuery(`*[_type == "page" && slug.current == $slug && string::startsWith(slug.current, $prefix)][0]{

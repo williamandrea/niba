@@ -1,6 +1,6 @@
 import { createFileRoute, useLoaderData } from '@tanstack/react-router'
-import { buildHead, rootSettings, websiteJsonLd } from '~/lib/seo'
-import { langDeps } from '~/lib/i18n'
+import { buildHead, headContext, websiteJsonLd } from '~/lib/seo'
+import { langDeps, useT } from '~/lib/i18n'
 import { getHome } from '~/lib/sanity/api'
 import { clean } from '~/lib/text'
 import {
@@ -21,9 +21,18 @@ export const Route = createFileRoute('/')({
   loaderDeps: langDeps,
   loader: ({ deps: { lang } }) => getHome({ data: { lang } }),
   head: ({ loaderData, matches }) => {
-    const settings = rootSettings(matches)
-    const head = buildHead({ path: '/', settings, jsonLd: [websiteJsonLd(settings)] })
+    const { settings, t } = headContext(matches)
     const hero = loaderData?.home?.hero
+    const siteTitle = clean(settings?.seo?.title)
+    const head = buildHead({
+      path: '/',
+      title: siteTitle && siteTitle.length <= 60 ? siteTitle : t.homeSeoTitle,
+      description: t.siteDescription,
+      image: hero?.image,
+      seo: { ogImage: settings?.seo?.ogImage },
+      settings,
+      jsonLd: [websiteJsonLd(settings)],
+    })
     const verse = clean(hero?.paliVerse)
     const fonts = [
       ...(verse ? ['/fonts/amita-bold-latin.woff2'] : []),
@@ -33,6 +42,7 @@ export const Route = createFileRoute('/')({
     return {
       ...head,
       links: [
+        ...(hero?.image?.asset ? [{ rel: 'preconnect', href: 'https://cdn.sanity.io' }] : []),
         ...fonts.map((href) => ({ rel: 'preload', href, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })),
         ...head.links,
       ],
@@ -45,6 +55,7 @@ function HomePage() {
   const data = Route.useLoaderData()
   const { siteName } = useLoaderData({ from: '__root__' })
   const home = data.home
+  const t = useT()
   return (
     <>
       <Hero
@@ -53,7 +64,7 @@ function HomePage() {
         heading={home?.hero?.heading}
         paliVerse={home?.hero?.paliVerse}
         meaning={home?.hero?.meaning}
-        tagline={home?.hero?.tagline}
+        tagline={clean(home?.hero?.tagline) || t.siteDescription}
         button={home?.hero?.button}
       />
       <Intro

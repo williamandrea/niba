@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { sanityClient } from '~/lib/sanity/client'
 import { SITEMAP_QUERY } from '~/lib/sanity/queries'
-import { pagePath } from '~/lib/paths'
-import { absoluteUrl } from '~/lib/seo'
-import { LANGS, LANG_TAGS } from '~/lib/i18n'
+import { pagePath, RESERVED_SLUGS } from '~/lib/paths'
+import { legacyRedirect } from '~/lib/legacy-redirects'
+import { absoluteUrl, languageAlternates } from '~/lib/seo'
+import { LANGS } from '~/lib/i18n'
 
 const STATIC_PATHS = [
   '/',
@@ -14,12 +15,15 @@ const STATIC_PATHS = [
   '/programs/',
   '/events/',
   '/events/past/',
-  '/blog/',
   '/books/',
   '/chanting/',
   '/videos/',
   '/contact/',
 ]
+
+const isSlug = (value: string | null | undefined): value is string =>
+  Boolean(value && /^[\p{L}\p{N}][\p{L}\p{M}\p{N}_-]*$/u.test(value))
+const isPublicPath = (path: string) => !legacyRedirect(new URL(absoluteUrl(path)))
 
 const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -29,16 +33,34 @@ export const Route = createFileRoute('/sitemap.xml')({
       GET: async () => {
         const data = await sanityClient.fetch(SITEMAP_QUERY)
         const entries = new Map<string, string | undefined>(STATIC_PATHS.map((p) => [p, undefined]))
+        const categories = new Map<string, string>()
         for (const post of data.posts) {
-          if (!post.category) continue
-          entries.set(`/${post.category}/${post.slug}/`, post._updatedAt)
-          // Each category's list (same address as its canonical), dated by its newest article.
-          const categoryPath = `/blog/?category=${post.category}`
-          const latest = entries.get(categoryPath)
-          if (!latest || post._updatedAt > latest) entries.set(categoryPath, post._updatedAt)
+          if (!isSlug(post.slug) || !isSlug(post.category) || RESERVED_SLUGS.includes(post.category)) continue
+          const path = `/${post.category}/${post.slug}/`
+          if (!isPublicPath(path)) continue
+          entries.set(path, post._updatedAt)
+          const latest = categories.get(post.category)
+          if (!latest || post._updatedAt > latest) categories.set(post.category, post._updatedAt)
         }
-        for (const event of data.events) entries.set(`/events/${event.slug}/`, event._updatedAt)
-        for (const page of data.pages) entries.set(pagePath(page.slug), page._updatedAt)
+        if (categories.size) entries.set('/blog/', undefined)
+        // A sole category lists the same articles as /blog/ and uses that canonical.
+        if (categories.size > 1) {
+          for (const [category, updated] of categories) {
+            entries.set(`/blog/?${new URLSearchParams({ category })}`, updated)
+          }
+        }
+        for (const event of data.events) {
+          if (!isSlug(event.slug) || event.slug === 'past') continue
+          const path = `/events/${event.slug}/`
+          if (isPublicPath(path)) entries.set(path, event._updatedAt)
+        }
+        for (const page of data.pages) {
+          if (!isSlug(page.slug)) continue
+          const path = pagePath(page.slug)
+          if (path === '/blog/' && !categories.size) continue
+          if (!entries.has(path) && (RESERVED_SLUGS.includes(page.slug) || !isPublicPath(path))) continue
+          entries.set(path, page._updatedAt)
+        }
 
         // The bilingual guide also has editorial content outside Sanity.
         const guide = '/meditation/'
@@ -52,12 +74,11 @@ export const Route = createFileRoute('/sitemap.xml')({
         const urls = [...entries]
           .flatMap(([path, updated]) => {
             const lastmod = updated ? `<lastmod>${updated.slice(0, 10)}</lastmod>` : ''
-            const versions: [string, string][] = [
-              ...LANGS.map((l): [string, string] => [LANG_TAGS[l].html, absoluteUrl(path, l)]),
-              ['x-default', absoluteUrl(path)],
-            ]
-            const alternates = versions
-              .map(([tag, href]) => `<xhtml:link rel="alternate" hreflang="${tag}" href="${escapeXml(href)}"/>`)
+            const alternates = languageAlternates(path)
+              .map(
+                ({ hrefLang, href }) =>
+                  `<xhtml:link rel="alternate" hreflang="${hrefLang}" href="${escapeXml(href)}"/>`,
+              )
               .join('')
             return LANGS.map(
               (lang) => `  <url><loc>${escapeXml(absoluteUrl(path, lang))}</loc>${lastmod}${alternates}</url>`,

@@ -1,8 +1,7 @@
-import type { SanityImageSource } from '~/lib/sanity/image'
-import { hasImage } from '~/lib/sanity/image'
 import { SanityImage } from './SanityImage'
 import { LotusMandala } from './LotusMandala'
-import { useT } from '~/lib/i18n'
+import { useLang, useT } from '~/lib/i18n'
+import { hasImage, imageAlt, type SanityImageSource } from '~/lib/sanity/image'
 
 /** A teacher's photo, or a calm lotus placeholder when there is none yet. */
 export function TeacherPhoto({
@@ -17,14 +16,16 @@ export function TeacherPhoto({
   className?: string
 }) {
   const t = useT()
+  const lang = useLang()
   if (hasImage(photo)) {
+    const alt = imageAlt(photo, lang)
     return (
       <SanityImage
         image={photo}
         aspect={4 / 5}
         sizes={sizes}
         widths={[240, 360, 480, 640, 800]}
-        alt={photo.alt?.trim() && !/^[a-z]+(?:-[a-z]+)+$/.test(photo.alt) ? undefined : name}
+        alt={photo.decorative ? '' : alt && !/^[a-z]+(?:-[a-z]+)+$/.test(alt) ? alt : name}
         className={`w-full object-cover ${className}`}
       />
     )

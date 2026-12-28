@@ -27,7 +27,9 @@ export type BookCoverImage = {
   media?: unknown // Unable to locate the referenced type "bookCover.image.media" in schema
   hotspot?: SanityImageHotspot
   crop?: SanityImageCrop
+  decorative?: boolean
   alt?: string
+  altId?: string
   _type: 'image'
 }
 
@@ -41,7 +43,9 @@ export type PageSection = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'photo'
     _key: string
   }>
@@ -114,7 +118,9 @@ export type BlockContent = Array<
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       caption?: string
       _type: 'image'
       _key: string
@@ -153,7 +159,9 @@ export type Seo = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'image'
   }
 }
@@ -273,7 +281,9 @@ export type Program = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'photo'
     _key: string
   }>
@@ -305,6 +315,15 @@ export type Event = {
   type: 'pabbajja' | 'meditation-retreat' | 'dhamma-talk' | 'other'
   startDate: string
   endDate?: string
+  atTemple?: boolean
+  venue?: {
+    name: string
+    streetAddress?: string
+    addressLocality: string
+    addressRegion?: string
+    postalCode?: string
+    addressCountry: string
+  }
   sessions?: Array<
     {
       _key: string
@@ -318,9 +337,12 @@ export type Event = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'image'
   }
+  shortDescription?: LocaleText
   description?: LocaleBlockContent
   contacts?: Array<
     {
@@ -351,7 +373,9 @@ export type Post = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'image'
   }
   excerpt?: LocaleText
@@ -382,7 +406,9 @@ export type Homepage = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     }
     heading?: LocaleString
@@ -399,7 +425,9 @@ export type Homepage = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'photo'
       _key: string
     }>
@@ -436,7 +464,9 @@ export type Teacher = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'image'
   }
   bio?: LocaleText
@@ -457,7 +487,9 @@ export type SiteSettings = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'image'
   }
   menu?: Array<
@@ -491,6 +523,36 @@ export type SiteSettings = {
     >
   }
   seo?: Seo
+}
+
+export type SanityReleaseMetadata = {
+  _type: 'sanity.releaseMetadata'
+  title?: string
+  description?: string
+  releaseType: 'asap' | 'scheduled' | 'undecided'
+  intendedPublishAt?: string
+  cardinality?: 'many' | 'one'
+}
+
+export type SystemRelease = {
+  _id: string
+  _type: 'system.release'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  name?: string
+  state?: 'active' | 'archiving' | 'unarchiving' | 'archived' | 'published' | 'publishing' | 'scheduled' | 'scheduling'
+  error?: {
+    message?: string
+  }
+  publishAt?: string
+  publishedAt?: string
+  metadata?: SanityReleaseMetadata
+  finalDocumentStates?: Array<{
+    id?: string
+    _key: string
+  }>
+  userId?: string
 }
 
 export type SanityImagePaletteSwatch = {
@@ -623,6 +685,8 @@ export type AllSanitySchemaTypes =
   | Homepage
   | Teacher
   | SiteSettings
+  | SanityReleaseMetadata
+  | SystemRelease
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -642,7 +706,9 @@ export type SETTINGS_QUERY_RESULT = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'image'
   } | null
   menu: Array<{
@@ -684,7 +750,7 @@ export type SETTINGS_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: HOME_QUERY
-// Query: {  "home": *[_type == "homepage" && _id == "homepage"][0]{    hero{ image, heading, paliVerse, meaning, tagline, button{ label, href } },    intro{ heading, text, images, buttons[]{ label, href } },    teacherQuote{ quote, teacher->{ fullName, shortName, photo, "slug": slug.current } },    programsIntro,    venerablesIntro,    instagram{ feedUrl, heading }  },  "featured": *[_type == "post" && category->slug.current == "dhammapada" && count(body.en[_type == "verse"]) > 0]    | order(publishedAt desc)[0]{      title,      "slug": slug.current,      "category": category->slug.current,      "verseEn": body.en[_type == "verse"][0]{ pali, meaning, reference },      "verseId": body.id[_type == "verse"][0]{ pali, meaning, reference }    },  "programs": *[_type == "program"] | order(order asc, name.en asc){    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,    audience, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }  },  "events": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc)[0...6]{    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,    "sessions": sessions[]{ label, start, end },    "guide": coalesce(guidedBy->fullName, guidedByText)  },  "hasPastEvents": count(*[_type == "event" && coalesce(endDate, startDate) < $today]) > 0,  "venerables": *[_type == "teacher" && role == "resident"      && (residencyStart <= $today || (!defined(residencyStart) && !defined(residencyEnd)))      && (!defined(residencyEnd) || residencyEnd >= $today)] | order(order asc, fullName asc){    _id, fullName, shortName, "slug": slug.current, photo, residencyStart, residencyEnd  },  "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){    _id, fullName, shortName, "slug": slug.current, photo, bio  },  "articles": *[_type == "post" && defined(category)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt  }}
+// Query: {  "home": *[_type == "homepage" && _id == "homepage"][0]{    hero{ image, heading, paliVerse, meaning, tagline, button{ label, href } },    intro{ heading, text, images, buttons[]{ label, href } },    teacherQuote{ quote, teacher->{ fullName, shortName, photo, "slug": slug.current } },    programsIntro,    venerablesIntro,    instagram{ feedUrl, heading }  },  "featured": *[_type == "post" && category->slug.current == "dhammapada" && count(body.en[_type == "verse"]) > 0]    | order(publishedAt desc)[0]{      title,      "slug": slug.current,      "category": category->slug.current,      "verseEn": body.en[_type == "verse"][0]{ pali, meaning, reference },      "verseId": body.id[_type == "verse"][0]{ pali, meaning, reference }    },  "programs": *[_type == "program"] | order(order asc, name.en asc){    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,    audience, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }  },  "events": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc)[0...6]{    _id, title, "slug": slug.current, type, startDate, endDate, audience, image, shortDescription,    "sessions": sessions[]{ label, start, end },    "guide": coalesce(guidedBy->fullName, guidedByText)  },  "hasPastEvents": count(*[_type == "event" && coalesce(endDate, startDate) < $today]) > 0,  "venerables": *[_type == "teacher" && role == "resident"      && (residencyStart <= $today || (!defined(residencyStart) && !defined(residencyEnd)))      && (!defined(residencyEnd) || residencyEnd >= $today)] | order(order asc, fullName asc){    _id, fullName, shortName, "slug": slug.current, photo, residencyStart, residencyEnd  },  "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){    _id, fullName, shortName, "slug": slug.current, photo  },  "articles": *[_type == "post" && defined(category)] | order(publishedAt desc)[0...3]{    _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt  }}
 export type HOME_QUERY_RESULT = {
   home: {
     hero: {
@@ -693,7 +759,9 @@ export type HOME_QUERY_RESULT = {
         media?: unknown
         hotspot?: SanityImageHotspot
         crop?: SanityImageCrop
+        decorative?: boolean
         alt?: string
+        altId?: string
         _type: 'image'
       }
       heading: LocaleString | null
@@ -713,7 +781,9 @@ export type HOME_QUERY_RESULT = {
         media?: unknown
         hotspot?: SanityImageHotspot
         crop?: SanityImageCrop
+        decorative?: boolean
         alt?: string
+        altId?: string
         _type: 'photo'
         _key: string
       }> | null
@@ -732,7 +802,9 @@ export type HOME_QUERY_RESULT = {
           media?: unknown
           hotspot?: SanityImageHotspot
           crop?: SanityImageCrop
+          decorative?: boolean
           alt?: string
+          altId?: string
           _type: 'image'
         } | null
         slug: string
@@ -795,9 +867,12 @@ export type HOME_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     } | null
+    shortDescription: LocaleText | null
     sessions: Array<{
       label: LocaleString
       start: string
@@ -816,7 +891,9 @@ export type HOME_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     } | null
     residencyStart: string | null
@@ -832,10 +909,11 @@ export type HOME_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     } | null
-    bio: LocaleText | null
   }>
   articles: Array<{
     _id: string
@@ -850,7 +928,9 @@ export type HOME_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     } | null
     excerpt: LocaleText | null
@@ -875,7 +955,9 @@ export type POST_LIST_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     } | null
     excerpt: LocaleText | null
@@ -909,7 +991,9 @@ export type POST_QUERY_RESULT = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'image'
   } | null
   excerpt: LocaleText | null
@@ -925,7 +1009,7 @@ export type POST_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: EVENTS_QUERY
-// Query: {  "upcoming": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc){    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,    "sessions": sessions[]{ label, start, end },    "guide": coalesce(guidedBy->fullName, guidedByText)  },  "past": *[_type == "event" && coalesce(endDate, startDate) < $today] | order(startDate desc){    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,    "sessions": sessions[]{ label, start, end },    "guide": coalesce(guidedBy->fullName, guidedByText)  },  "page": *[_type == "page" && slug.current == "events"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }}
+// Query: {  "upcoming": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc){    _id, title, "slug": slug.current, type, startDate, endDate, audience, image, shortDescription,    "sessions": sessions[]{ label, start, end },    "guide": coalesce(guidedBy->fullName, guidedByText)  },  "past": *[_type == "event" && coalesce(endDate, startDate) < $today] | order(startDate desc){    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,    "sessions": sessions[]{ label, start, end },    "guide": coalesce(guidedBy->fullName, guidedByText)  },  "page": *[_type == "page" && slug.current == "events"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }}
 export type EVENTS_QUERY_RESULT = {
   upcoming: Array<{
     _id: string
@@ -940,9 +1024,12 @@ export type EVENTS_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     } | null
+    shortDescription: LocaleText | null
     sessions: Array<{
       label: LocaleString
       start: string
@@ -963,7 +1050,9 @@ export type EVENTS_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     } | null
     sessions: Array<{
@@ -985,7 +1074,9 @@ export type EVENTS_QUERY_RESULT = {
         media?: unknown
         hotspot?: SanityImageHotspot
         crop?: SanityImageCrop
+        decorative?: boolean
         alt?: string
+        altId?: string
         _type: 'photo'
         _key: string
       }> | null
@@ -999,7 +1090,7 @@ export type EVENTS_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: EVENT_QUERY
-// Query: *[_type == "event" && slug.current == $slug][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  type,  startDate,  endDate,  "sessions": sessions[]{ _key, label, start, end },  "guide": coalesce(guidedBy->fullName, guidedByText),  "guideSlug": guidedBy->slug.current,  audience,  image,  description,  "contacts": contacts[]->{ name, whatsapp },  seo}
+// Query: *[_type == "event" && slug.current == $slug][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  type,  startDate,  endDate,  "sessions": sessions[]{ _key, label, start, end },  "guide": coalesce(guidedBy->fullName, guidedByText),  "guideSlug": guidedBy->slug.current,  audience,  atTemple,  venue{ name, streetAddress, addressLocality, addressRegion, postalCode, addressCountry },  image,  shortDescription,  description,  "contacts": contacts[]->{ name, whatsapp },  seo}
 export type EVENT_QUERY_RESULT = {
   _id: string
   _updatedAt: string
@@ -1017,14 +1108,26 @@ export type EVENT_QUERY_RESULT = {
   guide: string | null
   guideSlug: string | null
   audience: 'limited' | 'public' | 'registration'
+  atTemple: boolean | null
+  venue: {
+    name: string
+    streetAddress: string | null
+    addressLocality: string
+    addressRegion: string | null
+    postalCode: string | null
+    addressCountry: string
+  } | null
   image: {
     asset?: SanityImageAssetReference
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    decorative?: boolean
     alt?: string
+    altId?: string
     _type: 'image'
   } | null
+  shortDescription: LocaleText | null
   description: LocaleBlockContent | null
   contacts: Array<{
     name: string
@@ -1055,7 +1158,9 @@ export type PROGRAMS_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'photo'
       _key: string
     }> | null
@@ -1080,7 +1185,9 @@ export type PROGRAMS_QUERY_RESULT = {
         media?: unknown
         hotspot?: SanityImageHotspot
         crop?: SanityImageCrop
+        decorative?: boolean
         alt?: string
+        altId?: string
         _type: 'photo'
         _key: string
       }> | null
@@ -1106,7 +1213,9 @@ export type TEACHERS_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     } | null
     bio: LocaleText | null
@@ -1123,7 +1232,9 @@ export type TEACHERS_QUERY_RESULT = {
         media?: unknown
         hotspot?: SanityImageHotspot
         crop?: SanityImageCrop
+        decorative?: boolean
         alt?: string
+        altId?: string
         _type: 'photo'
         _key: string
       }> | null
@@ -1149,7 +1260,9 @@ export type VENERABLES_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'image'
     } | null
     bio: LocaleText | null
@@ -1168,7 +1281,9 @@ export type VENERABLES_QUERY_RESULT = {
         media?: unknown
         hotspot?: SanityImageHotspot
         crop?: SanityImageCrop
+        decorative?: boolean
         alt?: string
+        altId?: string
         _type: 'photo'
         _key: string
       }> | null
@@ -1198,7 +1313,9 @@ export type PAGE_QUERY_RESULT = {
       media?: unknown
       hotspot?: SanityImageHotspot
       crop?: SanityImageCrop
+      decorative?: boolean
       alt?: string
+      altId?: string
       _type: 'photo'
       _key: string
     }> | null
@@ -1213,6 +1330,15 @@ export type PAGE_QUERY_RESULT = {
   }> | null
   seo: Seo | null
 } | null
+
+// Source: ../web/src/lib/sanity/queries.ts
+// Variable: CHANTING_LIST_QUERY
+// Query: *[_type == "page" && string::startsWith(slug.current, $prefix)]  | order(title.en asc){ _id, title, "slug": slug.current }
+export type CHANTING_LIST_QUERY_RESULT = Array<{
+  _id: string
+  title: LocaleString
+  slug: string
+}>
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: CHANTING_PAGE_QUERY
@@ -1261,7 +1387,9 @@ export type VIDEOS_QUERY_RESULT = {
         media?: unknown
         hotspot?: SanityImageHotspot
         crop?: SanityImageCrop
+        decorative?: boolean
         alt?: string
+        altId?: string
         _type: 'photo'
         _key: string
       }> | null
@@ -1291,7 +1419,9 @@ export type NIBA_QUERY_RESULT = {
         media?: unknown
         hotspot?: SanityImageHotspot
         crop?: SanityImageCrop
+        decorative?: boolean
         alt?: string
+        altId?: string
         _type: 'photo'
         _key: string
       }> | null
@@ -1352,15 +1482,16 @@ export type SITEMAP_QUERY_RESULT = {
 declare global {
   interface SanityQueries {
     '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  siteName,\n  logo,\n  menu[]{ label, href, children[]{ label, href } },\n  footer{\n    quote,\n    quoteSource,\n    address,\n    mapsUrl,\n    email,\n    whatsapp,\n    "contacts": contacts[]->{ name, whatsapp },\n    usefulLinks[]{ label, href },\n    nibaBlurb,\n    nibaButton{ label, href },\n    socialLinks[]{ platform, label, url }\n  },\n  seo\n}': SETTINGS_QUERY_RESULT
-    '{\n  "home": *[_type == "homepage" && _id == "homepage"][0]{\n    hero{ image, heading, paliVerse, meaning, tagline, button{ label, href } },\n    intro{ heading, text, images, buttons[]{ label, href } },\n    teacherQuote{ quote, teacher->{ fullName, shortName, photo, "slug": slug.current } },\n    programsIntro,\n    venerablesIntro,\n    instagram{ feedUrl, heading }\n  },\n  "featured": *[_type == "post" && category->slug.current == "dhammapada" && count(body.en[_type == "verse"]) > 0]\n    | order(publishedAt desc)[0]{\n      title,\n      "slug": slug.current,\n      "category": category->slug.current,\n      "verseEn": body.en[_type == "verse"][0]{ pali, meaning, reference },\n      "verseId": body.id[_type == "verse"][0]{ pali, meaning, reference }\n    },\n  "programs": *[_type == "program"] | order(order asc, name.en asc){\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  },\n  "events": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc)[0...6]{\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "hasPastEvents": count(*[_type == "event" && coalesce(endDate, startDate) < $today]) > 0,\n  "venerables": *[_type == "teacher" && role == "resident"\n      && (residencyStart <= $today || (!defined(residencyStart) && !defined(residencyEnd)))\n      && (!defined(residencyEnd) || residencyEnd >= $today)] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, residencyStart, residencyEnd\n  },\n  "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio\n  },\n  "articles": *[_type == "post" && defined(category)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt\n  }\n}': HOME_QUERY_RESULT
+    '{\n  "home": *[_type == "homepage" && _id == "homepage"][0]{\n    hero{ image, heading, paliVerse, meaning, tagline, button{ label, href } },\n    intro{ heading, text, images, buttons[]{ label, href } },\n    teacherQuote{ quote, teacher->{ fullName, shortName, photo, "slug": slug.current } },\n    programsIntro,\n    venerablesIntro,\n    instagram{ feedUrl, heading }\n  },\n  "featured": *[_type == "post" && category->slug.current == "dhammapada" && count(body.en[_type == "verse"]) > 0]\n    | order(publishedAt desc)[0]{\n      title,\n      "slug": slug.current,\n      "category": category->slug.current,\n      "verseEn": body.en[_type == "verse"][0]{ pali, meaning, reference },\n      "verseId": body.id[_type == "verse"][0]{ pali, meaning, reference }\n    },\n  "programs": *[_type == "program"] | order(order asc, name.en asc){\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  },\n  "events": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc)[0...6]{\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image, shortDescription,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "hasPastEvents": count(*[_type == "event" && coalesce(endDate, startDate) < $today]) > 0,\n  "venerables": *[_type == "teacher" && role == "resident"\n      && (residencyStart <= $today || (!defined(residencyStart) && !defined(residencyEnd)))\n      && (!defined(residencyEnd) || residencyEnd >= $today)] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, residencyStart, residencyEnd\n  },\n  "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo\n  },\n  "articles": *[_type == "post" && defined(category)] | order(publishedAt desc)[0...3]{\n    _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt\n  }\n}': HOME_QUERY_RESULT
     '{\n  "posts": *[_type == "post" && defined(category)\n      && ($category == "" || category->slug.current == $category)\n      && ($search == "" || [title.en, title.id, excerpt.en, excerpt.id, pt::text(body.en), pt::text(body.id)] match $terms)]\n    | order(publishedAt desc){\n      _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt\n    },\n  "categories": *[_type == "category" && count(*[_type == "post" && references(^._id)]) > 0] | order(title.en asc){\n    title, "slug": slug.current\n  },\n  "page": *[_type == "page" && slug.current == "blog"][0]{ title, intro, seo }\n}': POST_LIST_QUERY_RESULT
     '*[_type == "post" && slug.current == $slug && category->slug.current == $category][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  "category": category->{ title, "slug": slug.current },\n  coverImage,\n  excerpt,\n  publishedAt,\n  body,\n  seo,\n  "siblings": *[_type == "post" && category._ref == ^.category._ref && defined(slug.current)] | order(publishedAt desc, _id asc){\n    title, "slug": slug.current,\n    "storyHeading": select($category == "dhammapada" => body.en[_type == "block" && style in ["h2","h3","h4"] && children[0].text match "story"][0].children[0].text)\n  }\n}': POST_QUERY_RESULT
-    '{\n  "upcoming": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc){\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "past": *[_type == "event" && coalesce(endDate, startDate) < $today] | order(startDate desc){\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "page": *[_type == "page" && slug.current == "events"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': EVENTS_QUERY_RESULT
-    '*[_type == "event" && slug.current == $slug][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  type,\n  startDate,\n  endDate,\n  "sessions": sessions[]{ _key, label, start, end },\n  "guide": coalesce(guidedBy->fullName, guidedByText),\n  "guideSlug": guidedBy->slug.current,\n  audience,\n  image,\n  description,\n  "contacts": contacts[]->{ name, whatsapp },\n  seo\n}': EVENT_QUERY_RESULT
+    '{\n  "upcoming": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc){\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image, shortDescription,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "past": *[_type == "event" && coalesce(endDate, startDate) < $today] | order(startDate desc){\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "page": *[_type == "page" && slug.current == "events"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': EVENTS_QUERY_RESULT
+    '*[_type == "event" && slug.current == $slug][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  type,\n  startDate,\n  endDate,\n  "sessions": sessions[]{ _key, label, start, end },\n  "guide": coalesce(guidedBy->fullName, guidedByText),\n  "guideSlug": guidedBy->slug.current,\n  audience,\n  atTemple,\n  venue{ name, streetAddress, addressLocality, addressRegion, postalCode, addressCountry },\n  image,\n  shortDescription,\n  description,\n  "contacts": contacts[]->{ name, whatsapp },\n  seo\n}': EVENT_QUERY_RESULT
     '{\n  "programs": *[_type == "program"] | order(order asc, name.en asc){\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, images, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  },\n  "page": *[_type == "page" && slug.current == "programs"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': PROGRAMS_QUERY_RESULT
     '{\n  "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio\n  },\n  "page": *[_type == "page" && slug.current == "teachers"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': TEACHERS_QUERY_RESULT
     '{\n  "venerables": *[_type == "teacher" && role == "resident"] | order(residencyStart desc, order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio, residencyStart, residencyEnd\n  },\n  "page": *[_type == "page" && slug.current == "residing-venerables"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': VENERABLES_QUERY_RESULT
     '*[_type == "page" && slug.current == $slug][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  intro,\n  body[]{ _key, heading, content, images, background, photoLayout, accordion, bookCovers[]{ href, title, image } },\n  seo\n}': PAGE_QUERY_RESULT
+    '*[_type == "page" && string::startsWith(slug.current, $prefix)]\n  | order(title.en asc){ _id, title, "slug": slug.current }': CHANTING_LIST_QUERY_RESULT
     '*[_type == "page" && slug.current == $slug && string::startsWith(slug.current, $prefix)][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  intro,\n  body[]{ _key, heading, content },\n  seo,\n  "collectionOrder": *[_type == "page" && slug.current == "chanting"][0].body[].content.en[].markDefs[].href,\n  "siblings": *[_type == "page" && string::startsWith(slug.current, $prefix)]{ title, "slug": slug.current }\n}': CHANTING_PAGE_QUERY_RESULT
     '{\n  "videos": *[_type == "video" && defined(driveUrl)] | order(_createdAt desc, order desc, title.en asc){\n    _id, title, driveUrl,\n    "article": article->{ "slug": slug.current, "category": category->slug.current }\n  },\n  "page": *[_type == "page" && slug.current == "videos"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': VIDEOS_QUERY_RESULT
     '{\n  "page": *[_type == "page" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo\n  },\n  "program": *[_type == "program" && (slug.current match "niba*" || name.en match "NIBA")] | order(order asc)[0]{\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, button{ label, href }, registrationForm{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  }\n}': NIBA_QUERY_RESULT

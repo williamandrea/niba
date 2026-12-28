@@ -41,7 +41,7 @@ function PastEventsPage() {
           {past.length ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {past.map((e) => (
-                <EventCard key={e._id} event={e} past />
+                <EventCard key={e._id} event={e} past headingLevel={2} />
               ))}
             </div>
           ) : (

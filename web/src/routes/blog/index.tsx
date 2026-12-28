@@ -29,10 +29,10 @@ export const Route = createFileRoute('/blog/')({
     const { settings, lang, t } = headContext(matches)
     const category = loaderData?.categories.find((c) => c.slug === match.search.category)
     const currentPage = loaderData?.currentPage ?? 1
-    // Each category and page is its own address for search engines, so articles
-    // on later pages get found. Same parameter order as the links on the page.
+    // With one category its listing duplicates the main listing, including pagination.
+    // Keep separate canonicals once filters lead to different sets of articles.
     const params = new URLSearchParams()
-    if (category) params.set('category', category.slug)
+    if (category && loaderData?.categories.length !== 1) params.set('category', category.slug)
     if (currentPage > 1) params.set('page', String(currentPage))
     const path = params.size ? `/blog/?${params}` : '/blog/'
     const title = loaderData?.page?.title || t.articles

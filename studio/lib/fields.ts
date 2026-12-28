@@ -24,7 +24,7 @@ export function imageField({ name, title, description, required, caption, group 
     options: { hotspot: true },
     validation: required ? (rule) => rule.required().error('Please upload an image.') : undefined,
     fields: [
-      altField(),
+      ...imageAccessibilityFields(),
       ...(caption
         ? [
             defineField({
@@ -39,20 +39,42 @@ export function imageField({ name, title, description, required, caption, group 
   })
 }
 
-export function altField() {
-  return defineField({
-    name: 'alt',
-    title: 'Alt text (image description)',
-    type: 'string',
-    description:
-      'Describe what is in the photo for people who cannot see it, e.g. "Children reading the Dhammapada with a monk". Required.',
-    validation: (rule) =>
-      rule.custom((alt, context) => {
-        const parent = context.parent as { asset?: unknown } | undefined
-        if (parent?.asset && !alt?.trim()) return 'Please describe the image.'
-        return true
-      }),
-  })
+export function imageAccessibilityFields() {
+  const details = (parent: unknown) => parent as { asset?: unknown; decorative?: boolean } | undefined
+  return [
+    defineField({
+      name: 'decorative',
+      title: 'Decorative image',
+      type: 'boolean',
+      description: 'Use only when the image adds no information beyond the surrounding text.',
+    }),
+    defineField({
+      name: 'alt',
+      title: 'Alt text (English)',
+      type: 'string',
+      description: 'Describe the information in the image briefly and specifically.',
+      hidden: ({ parent }) => Boolean(details(parent)?.decorative),
+      validation: (rule) =>
+        rule.custom((alt, { parent }) => {
+          const image = details(parent)
+          return image?.asset && !image.decorative && !alt?.trim() ? 'Describe the image in English.' : true
+        }),
+    }),
+    defineField({
+      name: 'altId',
+      title: 'Alt text (Bahasa Indonesia)',
+      type: 'string',
+      description: 'Describe the same image in natural Indonesian. The existing description is used until you add one.',
+      hidden: ({ parent }) => Boolean(details(parent)?.decorative),
+      validation: (rule) =>
+        rule
+          .custom((alt, { parent }) => {
+            const image = details(parent)
+            return image?.asset && !image.decorative && !alt?.trim() ? 'Add an Indonesian description.' : true
+          })
+          .warning(),
+    }),
+  ]
 }
 
 export function seoField(group?: string) {

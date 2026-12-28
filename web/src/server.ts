@@ -8,6 +8,8 @@ const SITE_HOST = new URL(env.SITE_URL).host
 
 const CACHE_OK = 'public, s-maxage=300, stale-while-revalidate=86400'
 
+const ARTICLE_ROUTE_PATTERN = /^\/(?:id\/)?(?:\$|%24)category\/(?:\$|%24)slug\/?$/
+
 function withCaching(response: Response) {
   if (response.headers.has('Cache-Control')) return response
   const res = new Response(response.body, response)
@@ -33,6 +35,15 @@ export default createServerEntry({
     const isRead = request.method === 'GET' || request.method === 'HEAD'
 
     if (isRead) {
+      // Keep one public copy of the crawler endpoints.
+      const discoveryFile = /^\/(?:id\/)?(robots\.txt|sitemap\.xml)\/?$/.exec(url.pathname)?.[1]
+      if (discoveryFile && url.pathname !== `/${discoveryFile}`) {
+        return redirect(new URL(`/${discoveryFile}`, url.origin).href)
+      }
+
+      // The literal route template can be discovered in TanStack's page metadata.
+      if (ARTICLE_ROUTE_PATTERN.test(url.pathname)) return withCaching(new Response(null, { status: 404 }))
+
       if (url.pathname.startsWith(HERO_IMAGE_PATH))
         return serveHeroImage(url, request.method === 'HEAD' ? 'HEAD' : 'GET')
 

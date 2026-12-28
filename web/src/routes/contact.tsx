@@ -13,7 +13,7 @@ export const Route = createFileRoute('/contact')({
   head: ({ matches, loaderData: page }) => {
     const { settings, lang, t } = headContext(matches)
     return buildHead({
-      title: page?.title || t.contactUs,
+      title: t.contactSeoTitle,
       description: page?.intro,
       seo: page?.seo,
       image: page?.body?.[0]?.images?.[0],

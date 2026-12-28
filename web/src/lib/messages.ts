@@ -98,6 +98,9 @@ const en = {
   about: 'About',
   books: 'Books',
   chanting: 'Chanting',
+  chantingTexts: 'Chanting texts',
+  meditationGuide: 'Pa-Auk meditation guide',
+  meditationTitle: 'Pa-Auk Buddhist Meditation in Medan',
   videos: 'Videos',
   videosDescription: 'Stories from the Dhammapada, told on video.',
   playVideo: (title: string) => `Play video: ${title}`,
@@ -108,12 +111,16 @@ const en = {
   contact: 'Contact',
   contactIntro: 'We would love to hear from you.',
   contactDetails: 'Contact details',
+  contactSeoTitle: 'Visit or Contact Na Uyana in Medan',
   quickestWay: 'The quickest way to reach us.',
   visitUs: 'Visit us',
   emailAndSocial: 'Email & social media',
   whatsAppGreeting: 'Hello Na Uyana, ',
   ourPrograms: 'Our Programs',
   programs: 'Programs',
+  abhidhammaTitle: 'Abhidhamma Classes and Meditation in Medan',
+  abhidhammaDescription:
+    'Find the weekly Abhidhamma study group on Nāma and Rūpa in Medan, along with meditation and other Dhamma programs at Na Uyana Aranya Indonesia.',
   programsDescription:
     'Weekly Dhamma classes and meditation in Medan. Everyone is welcome, and all programs are free of charge.',
   programsIntro: 'Weekly Dhamma classes and meditation. Everyone is welcome, and all programs are free of charge.',
@@ -152,8 +159,10 @@ const en = {
   // Events
   events: 'Events',
   upcomingEventsTitle: 'Upcoming Events',
-  eventsDescription: 'Retreats, pabbajjā programs, and Dhamma talks at Na Uyana Aranya Indonesia.',
-  eventsIntro: 'Retreats, pabbajjā programs, and Dhamma talks.',
+  eventsSeoTitle: 'Meditation Retreats and Dhamma Events in Medan',
+  eventsDescription:
+    'Find upcoming meditation retreats, pabbajjā programs, and Dhamma talks at Na Uyana Aranya Indonesia in Medan. See event dates and registration details.',
+  eventsIntro: 'Meditation retreats, pabbajjā programs, and Dhamma talks in Medan.',
   noUpcomingEvents: 'There are no upcoming events right now. New events are announced here and on our Instagram.',
   seePastEvents: 'See past events',
   pastEventsTitle: 'Past Events',
@@ -242,8 +251,9 @@ const en = {
   menuContact: 'Contact',
   linkAboutUs: 'About us',
   linkTeachers: 'Our teachers',
+  homeSeoTitle: 'Na Uyana Aranya Indonesia | Theravada Temple in Medan',
   siteDescription:
-    'A Theravada Buddhist community in Medan. Sunday Dhamma school for children (NIBA), weekly Dhamma and meditation programs, and retreats.',
+    'Na Uyana Aranya Indonesia is a Theravada Buddhist temple in Medan with meditation retreats, weekly Dhamma programs, and a free Sunday school for children.',
 }
 
 export type Messages = typeof en
@@ -334,6 +344,9 @@ const id: Messages = {
   about: 'Tentang',
   books: 'Buku',
   chanting: 'Paritta',
+  chantingTexts: 'Teks paritta',
+  meditationGuide: 'Panduan meditasi Pa-Auk',
+  meditationTitle: 'Meditasi Buddhis Pa-Auk di Medan',
   videos: 'Video',
   videosDescription: 'Kisah-kisah Dhammapada dalam bentuk video.',
   playVideo: (title: string) => `Putar video: ${title}`,
@@ -344,12 +357,16 @@ const id: Messages = {
   contact: 'Kontak',
   contactIntro: 'Kami menantikan kabar dari Anda.',
   contactDetails: 'Detail kontak',
+  contactSeoTitle: 'Alamat dan Kontak Na Uyana Medan',
   quickestWay: 'Cara tercepat untuk menghubungi kami.',
   visitUs: 'Kunjungi kami',
   emailAndSocial: 'Email & media sosial',
   whatsAppGreeting: 'Halo Na Uyana, ',
   ourPrograms: 'Program Kami',
   programs: 'Program',
+  abhidhammaTitle: 'Kelas Abhidhamma dan Meditasi di Medan',
+  abhidhammaDescription:
+    'Lihat jadwal kelas Abhidhamma mingguan tentang Nāma dan Rūpa di Medan, serta meditasi dan kegiatan Dhamma lainnya di Na Uyana Aranya Indonesia.',
   programsDescription: 'Kelas Dhamma dan meditasi mingguan di Medan. Semua orang boleh ikut. Seluruh program gratis.',
   programsIntro: 'Kelas Dhamma dan meditasi mingguan. Semua orang boleh ikut. Seluruh program gratis.',
   ourTeachers: 'Guru Kami',
@@ -386,8 +403,10 @@ const id: Messages = {
 
   events: 'Kegiatan',
   upcomingEventsTitle: 'Kegiatan Mendatang',
-  eventsDescription: 'Retret, program pabbajjā, dan ceramah Dhamma di Nā Uyana Aranya Indonesia.',
-  eventsIntro: 'Retret, program pabbajjā, dan ceramah Dhamma.',
+  eventsSeoTitle: 'Retret Meditasi dan Kegiatan Dhamma di Medan',
+  eventsDescription:
+    'Lihat jadwal retret meditasi, kegiatan pabbajjā, dan ceramah Dhamma di Na Uyana Aranya Indonesia, Medan. Informasi pendaftaran tersedia di halaman kegiatan.',
+  eventsIntro: 'Retret meditasi, kegiatan pabbajjā, dan ceramah Dhamma di Medan.',
   noUpcomingEvents: 'Belum ada kegiatan mendatang. Kegiatan baru diumumkan di sini dan di Instagram kami.',
   seePastEvents: 'Lihat kegiatan terdahulu',
   pastEventsTitle: 'Kegiatan Terdahulu',
@@ -472,8 +491,9 @@ const id: Messages = {
   menuContact: 'Kontak',
   linkAboutUs: 'Tentang kami',
   linkTeachers: 'Guru kami',
+  homeSeoTitle: 'Na Uyana Aranya Indonesia | Vihara Theravāda di Medan',
   siteDescription:
-    'Komunitas Buddhis Theravāda di Medan. Sekolah Minggu Dhamma untuk anak-anak (NIBA), program Dhamma dan meditasi mingguan, serta retret.',
+    'Na Uyana Aranya Indonesia adalah vihara Buddhis Theravāda di Medan dengan retret meditasi, program Dhamma mingguan, dan sekolah Minggu Buddhis gratis.',
 }
 
 const MESSAGES: Record<Lang, Messages> = { en, id }

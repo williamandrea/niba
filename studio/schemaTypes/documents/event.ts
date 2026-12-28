@@ -59,6 +59,41 @@ export const event = defineType({
         }),
     }),
     defineField({
+      name: 'atTemple',
+      title: 'Held at Na Uyana Aranya Indonesia',
+      type: 'boolean',
+      group: 'content',
+      description:
+        'Enable only after confirming the event takes place at the temple address shown on the Contact page.',
+    }),
+    defineField({
+      name: 'venue',
+      title: 'Other venue',
+      type: 'object',
+      group: 'content',
+      description: 'Use for events held away from the temple. Enter the published venue and address.',
+      hidden: ({ document }) => document?.atTemple === true,
+      fields: [
+        defineField({ name: 'name', title: 'Venue name', type: 'string', validation: (rule) => rule.required() }),
+        defineField({ name: 'streetAddress', title: 'Street address', type: 'string' }),
+        defineField({
+          name: 'addressLocality',
+          title: 'City or district',
+          type: 'string',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({ name: 'addressRegion', title: 'Province or region', type: 'string' }),
+        defineField({ name: 'postalCode', title: 'Postal code', type: 'string' }),
+        defineField({
+          name: 'addressCountry',
+          title: 'Two-letter country code',
+          type: 'string',
+          initialValue: 'ID',
+          validation: (rule) => rule.required().regex(/^[A-Z]{2}$/),
+        }),
+      ],
+    }),
+    defineField({
       name: 'sessions',
       title: 'Sessions',
       type: 'array',
@@ -90,6 +125,14 @@ export const event = defineType({
       validation: (rule) => rule.required(),
     }),
     imageField({ name: 'image', title: 'Poster or photo', group: 'content' }),
+    localeField({
+      name: 'shortDescription',
+      title: 'Card summary',
+      type: 'text',
+      group: 'content',
+      description: 'Shown below the date on upcoming event cards.',
+      max: 180,
+    }),
     localeField({ name: 'description', title: 'Description', type: 'blockContent', group: 'content' }),
     defineField({
       name: 'contacts',

@@ -15,21 +15,32 @@ export type EventCardData = {
   endDate: string | null
   audience: string
   image: SanityImageSource | null
+  shortDescription?: string | null
   sessions: { label: string; start: string; end: string | null }[] | null
   guide: string | null
 }
 
-export function EventCard({ event, past = false }: { event: EventCardData; past?: boolean }) {
+export function EventCard({
+  event,
+  past = false,
+  headingLevel = 3,
+}: {
+  event: EventCardData
+  past?: boolean
+  headingLevel?: 2 | 3
+}) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const lang = useLang()
   const t = useT()
   const badge = dateBadge(event.startDate, lang)
+  const summary = clean(event.shortDescription)
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-gold-400/30 bg-white/70 shadow-sm">
       {event.image?.asset && (
         <SanityImage
           image={event.image}
           aspect={16 / 10}
-          sizes="(min-width: 1024px) 24rem, (min-width: 768px) 50vw, 100vw"
+          sizes="(min-width: 1152px) 22rem, (min-width: 1024px) calc((100vw - 6rem) / 3), (min-width: 768px) calc((100vw - 4.5rem) / 2), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)"
           className={`w-full object-cover ${past ? 'grayscale-[35%]' : ''}`}
         />
       )}
@@ -46,7 +57,7 @@ export function EventCard({ event, past = false }: { event: EventCardData; past?
             <p className="text-base font-semibold uppercase tracking-wider text-brown-700">
               {t.eventTypes[event.type] ?? t.event}
             </p>
-            <h3 className="text-h3">
+            <Heading className="text-h3">
               <Link
                 to="/events/$slug/"
                 params={{ slug: event.slug }}
@@ -54,10 +65,11 @@ export function EventCard({ event, past = false }: { event: EventCardData; past?
               >
                 {event.title}
               </Link>
-            </h3>
+            </Heading>
           </div>
         </div>
         <p className="font-semibold">{formatDateRange(event.startDate, event.endDate, lang)}</p>
+        {summary && <p className="text-ink/85">{summary}</p>}
         {event.sessions && event.sessions.length > 1 && (
           <ul className="text-ink/85">
             {event.sessions.map((s) => (

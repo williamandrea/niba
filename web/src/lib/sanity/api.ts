@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { notFound } from '@tanstack/react-router'
 import { sanityClient } from './client'
 import {
+  CHANTING_LIST_QUERY,
   CHANTING_PAGE_QUERY,
   EVENT_QUERY,
   EVENTS_QUERY,
@@ -145,6 +146,12 @@ export const getVenerables = createServerFn({ method: 'GET' })
 export const getPage = createServerFn({ method: 'GET' })
   .validator((data: { slug: string } & LangInput) => withLang(data))
   .handler(({ data: { lang, slug } }) => fetchQuery(sanityClient.fetch(PAGE_QUERY, { slug }), lang))
+
+export const getChantingList = createServerFn({ method: 'GET' })
+  .validator((data: LangInput) => withLang(data))
+  .handler(({ data: { lang } }) =>
+    fetchQuery(sanityClient.fetch(CHANTING_LIST_QUERY, { prefix: CHANTING_PREFIX }), lang),
+  )
 
 export const getChantingPage = createServerFn({ method: 'GET' })
   .validator((data: { slug: string } & LangInput) => withLang(data))

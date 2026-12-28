@@ -13,8 +13,8 @@ export const Route = createFileRoute('/events/')({
   head: ({ matches, loaderData }) => {
     const { settings, lang, t } = headContext(matches)
     return buildHead({
-      title: loaderData?.page?.title || t.upcomingEventsTitle,
-      description: loaderData?.page?.intro || t.eventsDescription,
+      title: t.eventsSeoTitle,
+      description: t.eventsDescription,
       seo: loaderData?.page?.seo,
       path: '/events/',
       settings,
@@ -35,7 +35,7 @@ function UpcomingEventsPage() {
           {upcoming.length ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {upcoming.map((e) => (
-                <EventCard key={e._id} event={e} />
+                <EventCard key={e._id} event={e} headingLevel={2} />
               ))}
             </div>
           ) : (

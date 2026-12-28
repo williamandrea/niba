@@ -2,8 +2,9 @@ import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import { MeditationGuide, guideMeta } from './-MeditationGuide'
 import { absoluteUrl, buildHead, breadcrumbs, headContext } from '~/lib/seo'
 import { getPage } from '~/lib/sanity/api'
-import { langDeps, useLang } from '~/lib/i18n'
+import { langDeps, useLang, useT } from '~/lib/i18n'
 import { pagePath } from '~/lib/paths'
+import { ButtonLink } from '~/components/ui/Button'
 import { PageView } from '~/components/page/PageView'
 
 /** Any other Sanity `page`, at /<slug>/. */
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/$slug')({
     const path = pagePath(params.slug)
     if (path !== `/${params.slug}/`)
       // CMS paths are plain strings, so they can't be checked against the route tree.
-      throw redirect({ to: path as '/', statusCode: 301 })
+      throw redirect({ to: path as '/', search: { lang: lang === 'id' ? lang : undefined }, statusCode: 301 })
     const page = await getPage({ data: { slug: params.slug, lang } })
     if (!page) throw notFound()
     return page
@@ -57,7 +58,18 @@ export const Route = createFileRoute('/$slug')({
   component: function GenericPage() {
     const page = Route.useLoaderData()
     const lang = useLang()
-    if (page.slug === 'meditation') return <MeditationGuide lang={lang} />
-    return <PageView page={page} fallbackTitle="" />
+    const t = useT()
+    return (
+      <>
+        {page.slug === 'meditation' ? <MeditationGuide lang={lang} /> : <PageView page={page} fallbackTitle="" />}
+        {page.slug === 'meditation' && (
+          <div className="mx-auto max-w-site px-4 pb-section sm:px-6">
+            <ButtonLink href="/contact/" variant="outline">
+              {t.contactUs}
+            </ButtonLink>
+          </div>
+        )}
+      </>
+    )
   },
 })

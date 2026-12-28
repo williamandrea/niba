@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useLoaderData } from '@tanstack/react-router'
-import { absoluteUrl, buildHead, breadcrumbs, headContext, ogImageUrl, postalAddress } from '~/lib/seo'
+import { absoluteUrl, buildHead, breadcrumbs, headContext, ogImageUrl, organizationId, templeId } from '~/lib/seo'
 import { LANG_TAGS, langDeps, useLang, useT } from '~/lib/i18n'
 import { blocksToText } from '~/lib/portable-text'
 import { getEvent } from '~/lib/sanity/api'
@@ -11,16 +11,57 @@ import { RichText } from '~/components/portable-text/RichText'
 import { AudienceBadge } from '~/components/cards/ProgramCard'
 import { WhatsAppButtons } from '~/components/ui/WhatsApp'
 
+// These published posters show the temple's complete address. Studio editors
+// can confirm the same venue for other events or override these defaults.
+const templeEventPosters = new Set([
+  'image-eb3589862e788ef5bb315688a7fb73cd0809d6da-1200x1600-jpg',
+  'image-9eff9d00a33e2df9b14edd4ee5e256d40f0a2a66-1132x1600-jpg',
+])
+
+const jetavanaPosters = new Set([
+  'image-0a4b77a44ab4c14d4eebc77d8f6a385d9ba8ba63-1152x1440-webp',
+  'image-0bf99f7a20d7c4770d523bf7175c9d49030353d2-1152x1440-webp',
+])
+const jetavanaVenue = {
+  name: 'Pusdiklat Jetavana Arama',
+  streetAddress: null,
+  addressLocality: 'Namorambe, Deli Serdang',
+  addressRegion: 'Sumatera Utara',
+  postalCode: '20353',
+  addressCountry: 'ID',
+}
+
 export const Route = createFileRoute('/events/$slug')({
   loaderDeps: langDeps,
-  loader: ({ params, deps: { lang } }) => getEvent({ data: { slug: params.slug, lang } }),
+  loader: async ({ params, deps: { lang } }) => {
+    const data = await getEvent({ data: { slug: params.slug, lang } })
+    const poster = data.event.image?.asset?._ref ?? ''
+    const atTemple = data.event.atTemple ?? (!data.event.venue && templeEventPosters.has(poster))
+    const venue = atTemple ? null : (data.event.venue ?? (jetavanaPosters.has(poster) ? jetavanaVenue : null))
+    return { ...data, atTemple, venue }
+  },
   head: ({ matches, loaderData }) => {
     if (!loaderData) return {}
-    const { event } = loaderData
+    const { event, atTemple, venue } = loaderData
     const { settings, lang, t } = headContext(matches)
     const path = `/events/${event.slug}/`
     const image = ogImageUrl(event.seo?.ogImage) ?? ogImageUrl(event.image)
-    const description = blocksToText(event.description).slice(0, 300)
+    const description = clean(event.shortDescription) || blocksToText(event.description).slice(0, 300)
+    const location =
+      atTemple && clean(settings?.footer.address)
+        ? { '@id': templeId() }
+        : venue && {
+            '@type': 'Place',
+            name: venue.name,
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: venue.streetAddress || undefined,
+              addressLocality: venue.addressLocality,
+              addressRegion: venue.addressRegion || undefined,
+              postalCode: venue.postalCode || undefined,
+              addressCountry: venue.addressCountry,
+            },
+          }
     return buildHead({
       title: event.title,
       description,
@@ -36,24 +77,11 @@ export const Route = createFileRoute('/events/$slug')({
           inLanguage: LANG_TAGS[lang].html,
           ...(description ? { description } : {}),
           startDate: event.startDate,
-          endDate: event.endDate ?? event.startDate,
-          eventStatus: 'https://schema.org/EventScheduled',
-          eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+          ...(event.endDate ? { endDate: event.endDate } : {}),
           ...(image ? { image: [image] } : {}),
           url: absoluteUrl(path, lang),
-          location: {
-            '@type': 'Place',
-            name: settings?.siteName,
-            address: postalAddress(settings?.footer.address) ?? 'Medan, Indonesia',
-          },
-          organizer: {
-            '@type': 'Organization',
-            '@id': `${absoluteUrl('/')}#organization`,
-            name: settings?.siteName,
-            url: absoluteUrl('/'),
-          },
-          ...(clean(event.guide) ? { performer: { '@type': 'Person', name: clean(event.guide) } } : {}),
-          isAccessibleForFree: true,
+          ...(location ? { location, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode' } : {}),
+          organizer: { '@id': organizationId() },
         },
         breadcrumbs(
           [
@@ -69,7 +97,7 @@ export const Route = createFileRoute('/events/$slug')({
 })
 
 function EventPage() {
-  const { event, today } = Route.useLoaderData()
+  const { event, today, atTemple, venue } = Route.useLoaderData()
   const { footer } = useLoaderData({ from: '__root__' })
   const isPast = (event.endDate ?? event.startDate) < today
   const contacts = event.contacts?.length ? event.contacts : footer.contacts
@@ -102,6 +130,27 @@ function EventPage() {
               <dt className="font-semibold text-brown-900">{t.when}</dt>
               <dd>{formatDateRange(event.startDate, event.endDate, lang)}</dd>
             </div>
+            {atTemple && clean(footer.address) && (
+              <div>
+                <dt className="font-semibold text-brown-900">{t.address}</dt>
+                <dd>
+                  <Link to="/contact/" className="underline underline-offset-4 hover:text-brown-700">
+                    {footer.siteName}
+                  </Link>
+                  <p className="whitespace-pre-line">{clean(footer.address)}</p>
+                </dd>
+              </div>
+            )}
+            {venue && (
+              <div>
+                <dt className="font-semibold text-brown-900">{t.address}</dt>
+                <dd>
+                  <p>{venue.name}</p>
+                  {venue.streetAddress && <p>{venue.streetAddress}</p>}
+                  <p>{[venue.addressLocality, venue.addressRegion, venue.postalCode].filter(Boolean).join(', ')}</p>
+                </dd>
+              </div>
+            )}
             {event.sessions && event.sessions.length > 0 && (
               <div>
                 <dt className="font-semibold text-brown-900">{t.sessions}</dt>

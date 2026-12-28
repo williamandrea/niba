@@ -22,13 +22,14 @@ export const CHANTING_PREFIX = 'paritta-'
 
 /** Path on the site for a page slug. */
 export function pagePath(slug: string) {
-  return PAGE_SLUG_PATHS[slug] ?? (slug.startsWith(CHANTING_PREFIX) ? `/chanting/${slug}/` : `/${slug}/`)
+  const staticPath = PAGE_SLUG_PATHS[slug]
+  if (staticPath && Object.hasOwn(PAGE_SLUG_PATHS, slug)) return staticPath
+  return slug.startsWith(CHANTING_PREFIX) ? `/chanting/${slug}/` : `/${slug}/`
 }
 
 /** First path segments the site already uses. Pages and categories cannot use them. */
 export const RESERVED_SLUGS = [
   ...Object.keys(PAGE_SLUG_PATHS),
-  'blog',
   // Indonesian pages live under /id/.
   'id',
   'sitemap.xml',

@@ -1,5 +1,5 @@
-import { clean } from '~/lib/text'
-import { hasImage, imageDimensions, urlFor, type SanityImageSource } from '~/lib/sanity/image'
+import { useLang } from '~/lib/i18n'
+import { hasImage, imageAlt, imageDimensions, urlFor, type SanityImageSource } from '~/lib/sanity/image'
 
 const DEFAULT_WIDTHS = [320, 480, 640, 800, 1024, 1280, 1600, 2000]
 
@@ -27,6 +27,7 @@ export function SanityImage({
   alt,
   className,
 }: Props) {
+  const lang = useLang()
   if (!hasImage(image)) return null
   const dims = imageDimensions(image)
   const maxWidth = Math.min(widths[widths.length - 1] ?? 2000, dims?.width ?? Infinity)
@@ -59,7 +60,7 @@ export function SanityImage({
       sizes={sizes}
       width={width}
       height={height}
-      alt={alt ?? clean(image.alt)}
+      alt={alt ?? imageAlt(image, lang)}
       loading={priority ? 'eager' : 'lazy'}
       decoding={priority ? 'sync' : 'async'}
       fetchPriority={priority ? 'high' : undefined}

@@ -4,13 +4,15 @@ export const HERO_IMAGE_PATH = '/_hero-image/'
 export const HERO_IMAGE_WIDTHS = [320, 480, 640, 736, 800, 1024, 1280, 1600, 2000]
 const rasterAsset = /^[a-f0-9]{40}-\d+x\d+\.(avif|gif|jpe?g|png|webp)$/i
 
-export function heroImagePath(sanityUrl: string) {
+// Request the same WebP rendition directly from Sanity, avoiding the extra app hop.
+export function heroImageUrl(sanityUrl: string) {
   const url = new URL(sanityUrl)
   const asset = url.pathname.slice(url.pathname.lastIndexOf('/') + 1)
   if (!rasterAsset.test(asset)) return sanityUrl
   url.searchParams.delete('auto')
-  // Include the crop and rendition settings in the URL so editor changes get a new cache entry.
-  return `${HERO_IMAGE_PATH}${asset}${url.search}`
+  url.searchParams.set('q', '64')
+  url.searchParams.set('fm', 'webp')
+  return url.href
 }
 
 export async function serveHeroImage(url: URL, method: 'GET' | 'HEAD') {

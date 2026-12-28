@@ -1,8 +1,9 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { absoluteUrl, buildHead, breadcrumbs, headContext, ogImageUrl } from '~/lib/seo'
+import { absoluteUrl, buildHead, breadcrumbs, headContext, ogImageUrl, organizationId } from '~/lib/seo'
 import { LANG_TAGS, langDeps, useLang, useT } from '~/lib/i18n'
 import { getPost } from '~/lib/sanity/api'
 import { formatDate } from '~/lib/dates'
+import { blocksToText } from '~/lib/portable-text'
 import { clean } from '~/lib/text'
 import { ReadingNavigation, RelatedArticles } from '~/components/article/ReadingNavigation'
 import { ArticleHeader } from '~/components/article/ArticleLayout'
@@ -19,7 +20,7 @@ export const Route = createFileRoute('/$category/$slug')({
     const image = ogImageUrl(post.seo?.ogImage) ?? ogImageUrl(post.coverImage)
     return buildHead({
       title: post.title,
-      description: post.excerpt,
+      description: clean(post.excerpt) || blocksToText(post.body),
       seo: post.seo,
       image: post.coverImage,
       path,
@@ -39,13 +40,11 @@ export const Route = createFileRoute('/$category/$slug')({
           mainEntityOfPage: absoluteUrl(path, lang),
           ...(image ? { image } : {}),
           articleSection: post.category?.title,
-          author: { '@type': 'Organization', name: settings?.siteName, url: absoluteUrl('/') },
-          publisher: { '@id': `${absoluteUrl('/')}#organization` },
+          publisher: { '@id': organizationId() },
         },
         breadcrumbs(
           [
             [t.articles, '/blog/'],
-            [post.category?.title ?? t.articles, `/blog/?category=${post.category?.slug}`],
             [post.title, path],
           ],
           lang,

@@ -5,15 +5,17 @@ import { getPrograms } from '~/lib/sanity/api'
 import { PageHeader } from '~/components/ui/PageHeader'
 import { PageSections } from '~/components/page/PageSections'
 import { ProgramCard } from '~/components/cards/ProgramCard'
+import { ButtonLink } from '~/components/ui/Button'
 
 export const Route = createFileRoute('/programs')({
   loaderDeps: langDeps,
   loader: ({ deps: { lang } }) => getPrograms({ data: { lang } }),
   head: ({ matches, loaderData }) => {
     const { settings, lang, t } = headContext(matches)
+    const hasAbhidhamma = loaderData?.programs.some((program) => program.slug === 'abhidhamma-discussion')
     return buildHead({
-      title: loaderData?.page?.title || t.ourPrograms,
-      description: loaderData?.page?.intro || t.programsDescription,
+      title: hasAbhidhamma ? t.abhidhammaTitle : loaderData?.page?.title || t.ourPrograms,
+      description: hasAbhidhamma ? t.abhidhammaDescription : loaderData?.page?.intro || t.programsDescription,
       seo: loaderData?.page?.seo,
       path: '/programs/',
       settings,
@@ -37,6 +39,11 @@ function ProgramsPage() {
         </div>
       </section>
       <PageSections sections={page?.body} />
+      <div className="mx-auto max-w-site px-4 pb-section sm:px-6">
+        <ButtonLink href="/meditation/" variant="outline">
+          {t.meditationGuide}
+        </ButtonLink>
+      </div>
     </>
   )
 }

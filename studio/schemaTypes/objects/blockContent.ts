@@ -2,7 +2,7 @@ import { defineArrayMember, defineField, defineType } from 'sanity'
 import { BulbOutlineIcon } from '@sanity/icons/BulbOutline'
 import { ImageIcon } from '@sanity/icons/Image'
 import { StarIcon } from '@sanity/icons/Star'
-import { altField } from '../../lib/fields'
+import { imageAccessibilityFields } from '../../lib/fields'
 import { validHref } from './link'
 
 /** Rich text used in articles, events, and pages. */
@@ -53,7 +53,7 @@ export const blockContent = defineType({
       icon: ImageIcon,
       options: { hotspot: true },
       fields: [
-        altField(),
+        ...imageAccessibilityFields(),
         defineField({
           name: 'caption',
           title: 'Caption',

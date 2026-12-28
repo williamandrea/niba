@@ -10,14 +10,14 @@ export const seo = defineType({
     localeField({
       name: 'title',
       title: 'Title for Google',
-      description: 'Optional. Leave empty to use the page title. Best under 60 characters.',
+      description: 'Optional. Use a short, specific title in each language. The site adds its name when there is room.',
       max: 70,
     }),
     localeField({
       name: 'description',
       title: 'Short description',
       type: 'text',
-      description: 'One or two sentences shown under the title in Google. Maximum 160 characters.',
+      description: 'Summarize this page in one or two specific sentences in each language. Maximum 160 characters.',
       max: 160,
     }),
     imageField({

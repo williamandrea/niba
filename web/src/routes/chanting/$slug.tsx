@@ -2,6 +2,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { buildHead, breadcrumbs, headContext } from '~/lib/seo'
 import { getChantingPage } from '~/lib/sanity/api'
 import { langDeps, useT } from '~/lib/i18n'
+import { blocksToText } from '~/lib/portable-text'
 import { clean } from '~/lib/text'
 import { ReadingNavigation, RelatedArticles } from '~/components/article/ReadingNavigation'
 import { ArticleHeader } from '~/components/article/ArticleLayout'
@@ -17,7 +18,7 @@ export const Route = createFileRoute('/chanting/$slug')({
     const path = `/chanting/${page.slug}/`
     return buildHead({
       title: page.title,
-      description: page.intro,
+      description: clean(page.intro) || page.body?.map((section) => blocksToText(section.content)).join(' '),
       seo: page.seo,
       path,
       settings,

@@ -1,4 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react'
+import { useRouterState } from '@tanstack/react-router'
 import type { NavLink } from '~/lib/site'
 import { clean, formatPhone, whatsappUrl } from '~/lib/text'
 import { SmartLink } from '~/components/ui/SmartLink'
@@ -22,6 +23,7 @@ export type FooterData = {
 
 export function SiteFooter({ data }: { data: FooterData }) {
   const t = useT()
+  const isHome = useRouterState({ select: (state) => state.location.pathname === '/' })
   const year = new Date().getFullYear()
   const quote = clean(data.quote)
   const address = clean(data.address)
@@ -51,6 +53,11 @@ export function SiteFooter({ data }: { data: FooterData }) {
         <FooterGroup id="address" title={t.address}>
           {address && <FooterAddress address={address} />}
           <ul className="mt-3 space-y-1">
+            {isHome && (
+              <li>
+                <FooterLink href="/contact/">{t.contactUs}</FooterLink>
+              </li>
+            )}
             {data.mapsUrl && (
               <li>
                 <FooterLink href={data.mapsUrl}>{t.googleMaps}</FooterLink>

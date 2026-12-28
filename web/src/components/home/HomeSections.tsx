@@ -96,6 +96,22 @@ export function Hero({
 }
 
 /* 2. Intro: photo collage next to text and buttons. */
+const resourceLink = 'font-semibold text-brown-700 underline underline-offset-4 hover:text-brown-900'
+
+// Preserve the CMS wording, including paragraphs with no matching phrases.
+function IntroText({ text }: { text: string }) {
+  return text
+    .split(/(\b(?:kisah-kisah Dhammapada|Dhammapada stories|pembacaan paritta|chanting)\b)/i)
+    .map((part, i) => {
+      if (i % 2 === 0) return part
+      return (
+        <Link key={i} to={/dhammapada/i.test(part) ? '/blog/' : '/chanting/'} className={resourceLink}>
+          {part}
+        </Link>
+      )
+    })
+}
+
 export function Intro({
   heading,
   text,
@@ -119,7 +135,11 @@ export function Intro({
         <div>
           <p className="mb-2 text-base font-semibold uppercase tracking-widest text-brown-700">{t.introEyebrow}</p>
           <h2 id="intro-title">{clean(heading)}</h2>
-          {clean(text) && <p className="mt-4 whitespace-pre-line">{clean(text)}</p>}
+          {clean(text) && (
+            <p className="mt-4 whitespace-pre-line">
+              <IntroText text={clean(text)} />
+            </p>
+          )}
           {main ? (
             <div className="mt-8 flex flex-wrap gap-3">
               {others.map((b) => (
@@ -249,6 +269,14 @@ export function ProgramsSection({
           <ProgramCard key={p._id} program={p} outlineButton />
         ))}
       </div>
+      <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
+        <Link to="/$slug/" params={{ slug: 'meditation' }} className={resourceLink}>
+          {t.learnMeditation}
+        </Link>
+        <Link to="/chanting/" className={resourceLink}>
+          {t.browseChants}
+        </Link>
+      </div>
     </Section>
   )
 }
@@ -275,6 +303,11 @@ export function EventsSection({ events, hasPastEvents }: { events: EventCardData
         {events.map((e) => (
           <EventCard key={e._id} event={e} />
         ))}
+      </div>
+      <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
+        <Link to="/events/" className={resourceLink}>
+          {t.homeUpcomingEvents}
+        </Link>
       </div>
     </Section>
   )
@@ -391,6 +424,11 @@ export function LatestArticles({ articles }: { articles: ArticleCardData[] }) {
         {articles.map((a) => (
           <ArticleCard key={a._id} article={a} />
         ))}
+      </div>
+      <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
+        <Link to="/books/" className={resourceLink}>
+          {t.browseBooks}
+        </Link>
       </div>
     </Section>
   )

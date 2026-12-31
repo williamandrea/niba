@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { setResponseHeader } from '@tanstack/react-start/server'
 import { notFound } from '@tanstack/react-router'
 import { sanityClient } from './client'
 import {
@@ -145,7 +146,15 @@ export const getVenerables = createServerFn({ method: 'GET' })
 /** A Sanity `page` by slug. Returns null when the page does not exist yet. */
 export const getPage = createServerFn({ method: 'GET' })
   .validator((data: { slug: string } & LangInput) => withLang(data))
-  .handler(({ data: { lang, slug } }) => fetchQuery(sanityClient.fetch(PAGE_QUERY, { slug }), lang))
+  .handler(({ data: { lang, slug } }) => {
+    const token = import.meta.env.DEV && slug === 'about' ? process.env.SANITY_ABOUT_DRAFT_TOKEN : undefined
+    if (token) {
+      setResponseHeader('Cache-Control', 'private, no-store')
+      const draftClient = sanityClient.withConfig({ token, useCdn: false, perspective: 'drafts' })
+      return fetchQuery(draftClient.fetch(PAGE_QUERY, { slug }), lang)
+    }
+    return fetchQuery(sanityClient.fetch(PAGE_QUERY, { slug }), lang)
+  })
 
 export const getChantingList = createServerFn({ method: 'GET' })
   .validator((data: LangInput) => withLang(data))

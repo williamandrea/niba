@@ -21,6 +21,7 @@ export const event = defineType({
   type: 'document',
   icon: CalendarIcon,
   description: 'Events move to "Past events" automatically after their last day. No need to mark them as finished.',
+  initialValue: { eventStatus: 'EventScheduled' },
   groups: [
     { name: 'content', title: 'Content', default: true },
     { name: 'seo', title: 'Search & sharing' },
@@ -41,6 +42,7 @@ export const event = defineType({
       title: 'First day',
       type: 'date',
       group: 'content',
+      description: 'Keep the original date for cancellations and postponements. Enter the new date once rescheduled.',
       options: { dateFormat: 'D MMMM YYYY' },
       validation: (rule) => rule.required(),
     }),
@@ -50,13 +52,42 @@ export const event = defineType({
       type: 'date',
       group: 'content',
       options: { dateFormat: 'D MMMM YYYY' },
-      description: 'Leave empty for a one-day event.',
+      description: 'Leave empty for a one-day event. Keep the original date until replacement dates are confirmed.',
       validation: (rule) =>
         rule.custom((end, context) => {
           const start = (context.document as { startDate?: string } | undefined)?.startDate
           if (end && start && end < start) return 'The last day cannot be before the first day.'
           return true
         }),
+    }),
+    defineField({
+      name: 'eventStatus',
+      title: 'Event status',
+      type: 'string',
+      group: 'content',
+      options: {
+        list: [
+          { title: 'Scheduled', value: 'EventScheduled' },
+          { title: 'Cancelled', value: 'EventCancelled' },
+          { title: 'Postponed, new date unknown', value: 'EventPostponed' },
+          { title: 'Rescheduled, new date confirmed', value: 'EventRescheduled' },
+        ],
+      },
+    }),
+    defineField({
+      name: 'previousStartDate',
+      title: 'Previously scheduled first day',
+      type: 'date',
+      group: 'content',
+      options: { dateFormat: 'D MMMM YYYY' },
+      description: 'For rescheduled events, enter the previously announced date if known.',
+      hidden: ({ document }) => document?.eventStatus !== 'EventRescheduled',
+      validation: (rule) =>
+        rule.custom((date, { document }) =>
+          date && document?.eventStatus === 'EventRescheduled' && date === document.startDate
+            ? 'The previous date must differ from the new first day.'
+            : true,
+        ),
     }),
     defineField({
       name: 'atTemple',
@@ -107,14 +138,14 @@ export const event = defineType({
       type: 'reference',
       group: 'content',
       to: [{ type: 'teacher' }],
-      description: 'Pick a teacher from the list…',
+      description: 'Pick the teacher confirmed to speak at or lead this event.',
     }),
     defineField({
       name: 'guidedByText',
       title: 'Guided by (name)',
       type: 'string',
       group: 'content',
-      description: '…or type a name if the teacher is not in the list.',
+      description: 'Enter the confirmed speaker or leader’s name if they are not in the teacher list.',
     }),
     defineField({
       name: 'audience',
@@ -123,6 +154,44 @@ export const event = defineType({
       group: 'content',
       options: { list: AUDIENCES, layout: 'radio' },
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'excludeFromEventSearch',
+      title: 'Exclude from Google Event results',
+      type: 'boolean',
+      group: 'seo',
+      description: 'Enable for enrolment announcements, private events, or online-only events.',
+    }),
+    defineField({
+      name: 'registrationUrl',
+      title: 'Public registration URL',
+      type: 'url',
+      group: 'content',
+      description: 'Use a public page where visitors can register for this specific event.',
+      validation: (rule) => rule.uri({ scheme: ['https', 'http'] }),
+    }),
+    defineField({
+      name: 'registrationPrice',
+      title: 'Registration price (IDR)',
+      type: 'number',
+      group: 'content',
+      description: 'Enter the lowest confirmed price including fees. Enter 0 only when attendance is confirmed free.',
+      validation: (rule) => rule.integer().min(0),
+    }),
+    defineField({
+      name: 'registrationAvailability',
+      title: 'Registration availability',
+      type: 'string',
+      group: 'content',
+      description:
+        'Choose the confirmed availability. Google receives an offer once URL, price and availability are set.',
+      options: {
+        list: [
+          { title: 'Places available', value: 'InStock' },
+          { title: 'Sold out', value: 'SoldOut' },
+          { title: 'Advance booking available', value: 'PreOrder' },
+        ],
+      },
     }),
     imageField({ name: 'image', title: 'Poster or photo', group: 'content' }),
     localeField({

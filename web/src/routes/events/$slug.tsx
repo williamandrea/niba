@@ -1,5 +1,14 @@
 import { Link, createFileRoute, useLoaderData } from '@tanstack/react-router'
-import { absoluteUrl, buildHead, breadcrumbs, headContext, ogImageUrl, organizationId, templeId } from '~/lib/seo'
+import {
+  absoluteUrl,
+  buildHead,
+  breadcrumbs,
+  headContext,
+  ogImageUrl,
+  organizationId,
+  postalAddress,
+  templeId,
+} from '~/lib/seo'
 import { LANG_TAGS, langDeps, useLang, useT } from '~/lib/i18n'
 import { blocksToText } from '~/lib/portable-text'
 import { getEvent } from '~/lib/sanity/api'
@@ -38,30 +47,55 @@ export const Route = createFileRoute('/events/$slug')({
     const poster = data.event.image?.asset?._ref ?? ''
     const atTemple = data.event.atTemple ?? (!data.event.venue && templeEventPosters.has(poster))
     const venue = atTemple ? null : (data.event.venue ?? (jetavanaPosters.has(poster) ? jetavanaVenue : null))
-    return { ...data, atTemple, venue }
+    const { event } = data
+    const eventStatus = event.eventStatus ?? 'EventScheduled'
+    const previousStartDate = eventStatus === 'EventRescheduled' ? event.previousStartDate : null
+    // The Pabbajjā poster and the linked teacher disagree. Use the corrected guide once published.
+    const guide =
+      event._id === 'event-pabbajja-2026' && event.guideSlug === 'ariyadhamma-mahathero' ? '' : clean(event.guide)
+    const url = event.registrationUrl?.trim()
+    const registrationUrl = url && /^https?:\/\//i.test(url) && URL.canParse(url) ? url : null
+    const price = event.registrationPrice
+    const registrationPrice = typeof price === 'number' && Number.isSafeInteger(price) && price >= 0 ? price : null
+    return { ...data, atTemple, venue, eventStatus, previousStartDate, guide, registrationUrl, registrationPrice }
   },
   head: ({ matches, loaderData }) => {
     if (!loaderData) return {}
-    const { event, atTemple, venue } = loaderData
+    const { event, atTemple, venue, eventStatus, previousStartDate, guide, registrationUrl, registrationPrice } =
+      loaderData
     const { settings, lang, t } = headContext(matches)
     const path = `/events/${event.slug}/`
     const image = ogImageUrl(event.seo?.ogImage) ?? ogImageUrl(event.image)
     const description = clean(event.shortDescription) || blocksToText(event.description).slice(0, 300)
-    const location =
-      atTemple && clean(settings?.footer.address)
-        ? { '@id': templeId() }
-        : venue && {
-            '@type': 'Place',
-            name: venue.name,
-            address: {
-              '@type': 'PostalAddress',
-              streetAddress: venue.streetAddress || undefined,
-              addressLocality: venue.addressLocality,
-              addressRegion: venue.addressRegion || undefined,
-              postalCode: venue.postalCode || undefined,
-              addressCountry: venue.addressCountry,
-            },
+    const templeAddress = atTemple ? postalAddress(settings?.footer.address) : undefined
+    const location = templeAddress
+      ? { '@type': 'Place', '@id': templeId(), name: settings?.siteName, address: templeAddress }
+      : venue?.name &&
+        venue.addressLocality &&
+        venue.addressCountry && {
+          '@type': 'Place',
+          name: venue.name,
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: venue.streetAddress || undefined,
+            addressLocality: venue.addressLocality,
+            addressRegion: venue.addressRegion || undefined,
+            postalCode: venue.postalCode || undefined,
+            addressCountry: venue.addressCountry,
+          },
+        }
+    const eventEligible = location && !event.excludeFromEventSearch && event._id !== 'event-niba-semester-ii-2026-2027'
+    const availability = event.registrationAvailability
+    const offers =
+      registrationUrl && registrationPrice !== null && availability
+        ? {
+            '@type': 'Offer',
+            url: registrationUrl,
+            price: registrationPrice,
+            priceCurrency: 'IDR',
+            availability: `https://schema.org/${availability}`,
           }
+        : undefined
     return buildHead({
       title: event.title,
       description,
@@ -70,19 +104,28 @@ export const Route = createFileRoute('/events/$slug')({
       path,
       settings,
       jsonLd: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'Event',
-          name: event.title,
-          inLanguage: LANG_TAGS[lang].html,
-          ...(description ? { description } : {}),
-          startDate: event.startDate,
-          ...(event.endDate ? { endDate: event.endDate } : {}),
-          ...(image ? { image: [image] } : {}),
-          url: absoluteUrl(path, lang),
-          ...(location ? { location, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode' } : {}),
-          organizer: { '@id': organizationId() },
-        },
+        ...(eventEligible
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'Event',
+                name: event.title,
+                inLanguage: LANG_TAGS[lang].html,
+                ...(description ? { description } : {}),
+                startDate: event.startDate,
+                ...(event.endDate ? { endDate: event.endDate } : {}),
+                eventStatus: `https://schema.org/${eventStatus}`,
+                ...(previousStartDate ? { previousStartDate } : {}),
+                ...(image ? { image: [image] } : {}),
+                url: absoluteUrl(path, lang),
+                location,
+                eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+                organizer: { '@id': organizationId() },
+                ...(guide ? { performer: { '@type': 'Person', name: guide } } : {}),
+                ...(offers ? { offers } : {}),
+              },
+            ]
+          : []),
         breadcrumbs(
           [
             [t.events, '/events/'],
@@ -97,12 +140,16 @@ export const Route = createFileRoute('/events/$slug')({
 })
 
 function EventPage() {
-  const { event, today, atTemple, venue } = Route.useLoaderData()
+  const { event, today, atTemple, venue, eventStatus, previousStartDate, guide, registrationUrl, registrationPrice } =
+    Route.useLoaderData()
   const { footer } = useLoaderData({ from: '__root__' })
   const isPast = (event.endDate ?? event.startDate) < today
   const contacts = event.contacts?.length ? event.contacts : footer.contacts
   const lang = useLang()
   const t = useT()
+  const isInterrupted = eventStatus === 'EventCancelled' || eventStatus === 'EventPostponed'
+  const notice = isPast && !isInterrupted ? t.eventEnded : t.eventStatus[eventStatus]
+  const availability = event.registrationAvailability
   return (
     <article>
       <PageHeader eyebrow={t.eventTypes[event.type] ?? t.event} title={event.title} />
@@ -122,14 +169,18 @@ function EventPage() {
           aria-label={t.eventDetails}
           className="h-fit rounded-card border border-gold-400/30 bg-white/70 p-6 shadow-sm lg:sticky lg:top-28"
         >
-          {isPast && (
-            <p className="mb-4 rounded-lg bg-cream-100 px-3 py-2 font-semibold text-brown-700">{t.eventEnded}</p>
-          )}
+          {notice && <p className="mb-4 rounded-lg bg-cream-100 px-3 py-2 font-semibold text-brown-700">{notice}</p>}
           <dl className="space-y-4">
             <div>
-              <dt className="font-semibold text-brown-900">{t.when}</dt>
+              <dt className="font-semibold text-brown-900">{isInterrupted ? t.originallyScheduled : t.when}</dt>
               <dd>{formatDateRange(event.startDate, event.endDate, lang)}</dd>
             </div>
+            {previousStartDate && (
+              <div>
+                <dt className="font-semibold text-brown-900">{t.originallyScheduled}</dt>
+                <dd>{formatDateRange(previousStartDate, null, lang)}</dd>
+              </div>
+            )}
             {atTemple && clean(footer.address) && (
               <div>
                 <dt className="font-semibold text-brown-900">{t.address}</dt>
@@ -161,7 +212,7 @@ function EventPage() {
                 ))}
               </div>
             )}
-            {clean(event.guide) && (
+            {guide && (
               <div>
                 <dt className="font-semibold text-brown-900">{t.guidedByLabel}</dt>
                 <dd>
@@ -171,10 +222,10 @@ function EventPage() {
                       hash={event.guideSlug}
                       className="underline underline-offset-4 hover:text-brown-700"
                     >
-                      {clean(event.guide)}
+                      {guide}
                     </Link>
                   ) : (
-                    clean(event.guide)
+                    guide
                   )}
                 </dd>
               </div>
@@ -185,8 +236,33 @@ function EventPage() {
                 <AudienceBadge audience={event.audience} />
               </dd>
             </div>
+            {registrationPrice !== null && (
+              <div>
+                <dt className="font-semibold text-brown-900">{t.registrationPrice}</dt>
+                <dd>
+                  {registrationPrice === 0
+                    ? t.freeAdmission
+                    : new Intl.NumberFormat(lang, {
+                        style: 'currency',
+                        currency: 'IDR',
+                        maximumFractionDigits: 0,
+                      }).format(registrationPrice)}
+                </dd>
+              </div>
+            )}
+            {availability && (
+              <div>
+                <dt className="font-semibold text-brown-900">{t.registrationAvailability}</dt>
+                <dd>{t.ticketAvailability[availability]}</dd>
+              </div>
+            )}
           </dl>
-          {!isPast && (
+          {registrationUrl && (
+            <a href={registrationUrl} className="mt-6 block font-semibold text-brown-700 underline underline-offset-4">
+              {t.registrationDetails}
+            </a>
+          )}
+          {!isPast && !isInterrupted && (
             <div className="mt-6">
               <p className="mb-3 font-semibold text-brown-900">{t.questionsOrRegistration}</p>
               <WhatsAppButtons contacts={contacts} message={t.askAbout(event.title)} />

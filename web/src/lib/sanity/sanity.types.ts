@@ -315,6 +315,8 @@ export type Event = {
   type: 'pabbajja' | 'meditation-retreat' | 'dhamma-talk' | 'other'
   startDate: string
   endDate?: string
+  eventStatus?: 'EventScheduled' | 'EventCancelled' | 'EventPostponed' | 'EventRescheduled'
+  previousStartDate?: string
   atTemple?: boolean
   venue?: {
     name: string
@@ -332,6 +334,10 @@ export type Event = {
   guidedBy?: TeacherReference
   guidedByText?: string
   audience: 'public' | 'limited' | 'registration'
+  excludeFromEventSearch?: boolean
+  registrationUrl?: string
+  registrationPrice?: number
+  registrationAvailability?: 'InStock' | 'SoldOut' | 'PreOrder'
   image?: {
     asset?: SanityImageAssetReference
     media?: unknown
@@ -1090,7 +1096,7 @@ export type EVENTS_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: EVENT_QUERY
-// Query: *[_type == "event" && slug.current == $slug][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  type,  startDate,  endDate,  "sessions": sessions[]{ _key, label, start, end },  "guide": coalesce(guidedBy->fullName, guidedByText),  "guideSlug": guidedBy->slug.current,  audience,  atTemple,  venue{ name, streetAddress, addressLocality, addressRegion, postalCode, addressCountry },  image,  shortDescription,  description,  "contacts": contacts[]->{ name, whatsapp },  seo}
+// Query: *[_type == "event" && slug.current == $slug][0]{  _id,  _updatedAt,  title,  "slug": slug.current,  type,  startDate,  endDate,  eventStatus,  previousStartDate,  "sessions": sessions[]{ _key, label, start, end },  "guide": coalesce(guidedBy->fullName, guidedByText),  "guideSlug": guidedBy->slug.current,  audience,  atTemple,  venue{ name, streetAddress, addressLocality, addressRegion, postalCode, addressCountry },  excludeFromEventSearch,  registrationUrl,  registrationPrice,  registrationAvailability,  image,  shortDescription,  description,  "contacts": contacts[]->{ name, whatsapp },  seo}
 export type EVENT_QUERY_RESULT = {
   _id: string
   _updatedAt: string
@@ -1099,6 +1105,8 @@ export type EVENT_QUERY_RESULT = {
   type: 'dhamma-talk' | 'meditation-retreat' | 'other' | 'pabbajja'
   startDate: string
   endDate: string | null
+  eventStatus: 'EventCancelled' | 'EventPostponed' | 'EventRescheduled' | 'EventScheduled' | null
+  previousStartDate: string | null
   sessions: Array<{
     _key: string
     label: LocaleString
@@ -1117,6 +1125,10 @@ export type EVENT_QUERY_RESULT = {
     postalCode: string | null
     addressCountry: string
   } | null
+  excludeFromEventSearch: boolean | null
+  registrationUrl: string | null
+  registrationPrice: number | null
+  registrationAvailability: 'InStock' | 'PreOrder' | 'SoldOut' | null
   image: {
     asset?: SanityImageAssetReference
     media?: unknown
@@ -1486,7 +1498,7 @@ declare global {
     '{\n  "posts": *[_type == "post" && defined(category)\n      && ($category == "" || category->slug.current == $category)\n      && ($search == "" || [title.en, title.id, excerpt.en, excerpt.id, pt::text(body.en), pt::text(body.id)] match $terms)]\n    | order(publishedAt desc){\n      _id, title, "slug": slug.current, "category": category->{ title, "slug": slug.current }, coverImage, excerpt, publishedAt\n    },\n  "categories": *[_type == "category" && count(*[_type == "post" && references(^._id)]) > 0] | order(title.en asc){\n    title, "slug": slug.current\n  },\n  "page": *[_type == "page" && slug.current == "blog"][0]{ title, intro, seo }\n}': POST_LIST_QUERY_RESULT
     '*[_type == "post" && slug.current == $slug && category->slug.current == $category][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  "category": category->{ title, "slug": slug.current },\n  coverImage,\n  excerpt,\n  publishedAt,\n  body,\n  seo,\n  "siblings": *[_type == "post" && category._ref == ^.category._ref && defined(slug.current)] | order(publishedAt desc, _id asc){\n    title, "slug": slug.current,\n    "storyHeading": select($category == "dhammapada" => body.en[_type == "block" && style in ["h2","h3","h4"] && children[0].text match "story"][0].children[0].text)\n  }\n}': POST_QUERY_RESULT
     '{\n  "upcoming": *[_type == "event" && coalesce(endDate, startDate) >= $today] | order(startDate asc){\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image, shortDescription,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "past": *[_type == "event" && coalesce(endDate, startDate) < $today] | order(startDate desc){\n    _id, title, "slug": slug.current, type, startDate, endDate, audience, image,\n    "sessions": sessions[]{ label, start, end },\n    "guide": coalesce(guidedBy->fullName, guidedByText)\n  },\n  "page": *[_type == "page" && slug.current == "events"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': EVENTS_QUERY_RESULT
-    '*[_type == "event" && slug.current == $slug][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  type,\n  startDate,\n  endDate,\n  "sessions": sessions[]{ _key, label, start, end },\n  "guide": coalesce(guidedBy->fullName, guidedByText),\n  "guideSlug": guidedBy->slug.current,\n  audience,\n  atTemple,\n  venue{ name, streetAddress, addressLocality, addressRegion, postalCode, addressCountry },\n  image,\n  shortDescription,\n  description,\n  "contacts": contacts[]->{ name, whatsapp },\n  seo\n}': EVENT_QUERY_RESULT
+    '*[_type == "event" && slug.current == $slug][0]{\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  type,\n  startDate,\n  endDate,\n  eventStatus,\n  previousStartDate,\n  "sessions": sessions[]{ _key, label, start, end },\n  "guide": coalesce(guidedBy->fullName, guidedByText),\n  "guideSlug": guidedBy->slug.current,\n  audience,\n  atTemple,\n  venue{ name, streetAddress, addressLocality, addressRegion, postalCode, addressCountry },\n  excludeFromEventSearch,\n  registrationUrl,\n  registrationPrice,\n  registrationAvailability,\n  image,\n  shortDescription,\n  description,\n  "contacts": contacts[]->{ name, whatsapp },\n  seo\n}': EVENT_QUERY_RESULT
     '{\n  "programs": *[_type == "program"] | order(order asc, name.en asc){\n    _id, name, "slug": slug.current, icon, shortDescription, schedule[]{ day, startTime, endTime }, scheduleNote,\n    audience, images, button{ label, href }, "contacts": contacts[]->{ name, whatsapp }\n  },\n  "page": *[_type == "page" && slug.current == "programs"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': PROGRAMS_QUERY_RESULT
     '{\n  "teachers": *[_type == "teacher" && role == "teacher"] | order(order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio\n  },\n  "page": *[_type == "page" && slug.current == "teachers"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': TEACHERS_QUERY_RESULT
     '{\n  "venerables": *[_type == "teacher" && role == "resident"] | order(residencyStart desc, order asc, fullName asc){\n    _id, fullName, shortName, "slug": slug.current, photo, bio, residencyStart, residencyEnd\n  },\n  "page": *[_type == "page" && slug.current == "residing-venerables"][0]{ title, intro, body[]{ _key, heading, content, images, background, photoLayout, accordion }, seo }\n}': VENERABLES_QUERY_RESULT

@@ -1842,6 +1842,38 @@
         },
         "optional": true
       },
+      "eventStatus": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "EventScheduled"
+            },
+            {
+              "type": "string",
+              "value": "EventCancelled"
+            },
+            {
+              "type": "string",
+              "value": "EventPostponed"
+            },
+            {
+              "type": "string",
+              "value": "EventRescheduled"
+            }
+          ]
+        },
+        "optional": true
+      },
+      "previousStartDate": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "atTemple": {
         "type": "objectAttribute",
         "value": {
@@ -1957,6 +1989,48 @@
           ]
         },
         "optional": false
+      },
+      "excludeFromEventSearch": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
+      "registrationUrl": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "registrationPrice": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "number"
+        },
+        "optional": true
+      },
+      "registrationAvailability": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "InStock"
+            },
+            {
+              "type": "string",
+              "value": "SoldOut"
+            },
+            {
+              "type": "string",
+              "value": "PreOrder"
+            }
+          ]
+        },
+        "optional": true
       },
       "image": {
         "type": "objectAttribute",
